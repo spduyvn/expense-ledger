@@ -11,7 +11,7 @@ import Sheet from './Sheet.vue'
 
 const emit = defineEmits(['close'])
 const { preferences } = useApp()
-const { utcDateKey } = preferences
+const { calendarDateKey } = preferences
 const testBuild = import.meta.env.VITE_APP_ENV === 'local'
 
 const step = ref('checking') // checking → login → upload | choose
@@ -63,7 +63,7 @@ async function finish(task) {
 const upload = () => finish(async () => uploadData(await localBackend.exportData()))
 // Bỏ dữ liệu máy khỏi sổ đang dùng thì phải có file sao lưu trước.
 const useAccountData = () => finish(async () =>
-  saveBackupFile(`dmoney-truoc-dong-bo-${utcDateKey(new Date())}.json`, createBackup(await localBackend.exportData())))
+  saveBackupFile(`dmoney-truoc-dong-bo-${calendarDateKey(new Date())}.json`, createBackup(await localBackend.exportData())))
 
 onMounted(async () => {
   setSwitchingToSync(true)

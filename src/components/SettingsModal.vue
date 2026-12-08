@@ -1,13 +1,16 @@
 <script setup>
+import { textSizes } from '../core/usePreferences'
+
 defineProps({
   open: { type: Boolean, required: true },
   isLocalEnvironment: { type: Boolean, required: true },
   appearance: { type: String, required: true },
   dayResetTimeZone: { type: String, required: true },
-  moneyUnit: { type: String, required: true }
+  moneyUnit: { type: String, required: true },
+  textSize: { type: String, required: true }
 })
 
-defineEmits(['close', 'update:appearance', 'update:day-reset-time-zone', 'update:money-unit', 'open-tag-manager', 'sign-out'])
+defineEmits(['close', 'update:appearance', 'update:day-reset-time-zone', 'update:money-unit', 'update:text-size', 'open-tag-manager', 'sign-out'])
 </script>
 
 <template>
@@ -45,6 +48,14 @@ defineEmits(['close', 'update:appearance', 'update:day-reset-time-zone', 'update
             <span class="appearance-preview" aria-hidden="true"><i></i><i></i><i></i></span>
             <span><strong>Thoáng</strong><small>Tông xanh dịu, giao diện sáng và tối giản.</small></span>
           </button>
+        </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="text-size-title">
+        <h3 id="text-size-title">Cỡ chữ</h3>
+        <p>Xem trước: Phở bò buổi sáng · −45k</p>
+        <div class="unit-options text-size-options" role="radiogroup" aria-label="Cỡ chữ">
+          <button v-for="size in textSizes" :key="size.value" type="button" :class="{ active: textSize === size.value }" role="radio" :aria-checked="textSize === size.value" @click="$emit('update:text-size', size.value)">{{ size.label }}</button>
         </div>
       </section>
 

@@ -7,7 +7,7 @@ function normalizeName(value) {
 
 export function useTags({ ledger, notifications, selectedTag, confirm = (message) => window.confirm(message) }) {
   const { tags } = ledger
-  const { error, notifyError } = notifications
+  const { error, notifyError, notifySuccess } = notifications
 
   const tagModalOpen = ref(false)
   const tagInput = ref('')
@@ -60,6 +60,7 @@ export function useTags({ ledger, notifications, selectedTag, confirm = (message
       const createdTags = await addTags([name])
       tags.value = [...tags.value, ...createdTags].sort((a, b) => a.name.localeCompare(b.name, 'vi'))
       tagInput.value = ''
+      notifySuccess('Đã thêm thẻ')
     } catch (e) {
       notifyError('Không thể thêm thẻ. Thử lại.')
     }
@@ -76,6 +77,7 @@ export function useTags({ ledger, notifications, selectedTag, confirm = (message
         .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
       if (selectedTag.value === oldName) selectedTag.value = updatedTag.name
       cancelTagEdit()
+      notifySuccess('Đã sửa thẻ')
     } catch (e) {
       notifyError('Không thể sửa thẻ. Thử lại.')
     }
@@ -89,6 +91,7 @@ export function useTags({ ledger, notifications, selectedTag, confirm = (message
       tags.value = tags.value.filter((item) => item.id !== tag.id)
       if (selectedTag.value === tag.name) selectedTag.value = null
       if (editingTagId.value === tag.id) cancelTagEdit()
+      notifySuccess('Đã xoá thẻ')
     } catch (e) {
       notifyError('Không thể xoá thẻ. Thử lại.')
     }

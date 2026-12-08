@@ -8,6 +8,10 @@ export function useHistory({ ledger, preferences, pageSize }) {
   const { withBalance, isCountedTowardDaily } = ledger
   const { dayResetTimeZone, utcDateKey, fmt } = preferences
 
+  // "Tuần này" và "tháng này" tính theo ngày sổ hôm nay.
+  const currentMonthKey = () => utcDateKey(new Date()).slice(0, 7)
+  const currentWeekStart = () => weekStartKey(`${utcDateKey(new Date())}T12:00:00Z`, 'UTC')
+
   const historyPeriod = ref('month')
   const historyMode = ref('calendar')
   const calendarAnchorKey = ref('')
@@ -28,10 +32,10 @@ export function useHistory({ ledger, preferences, pageSize }) {
     if (historyPeriod.value === 'day') return true
 
     if (historyPeriod.value === 'week') {
-      return rowKey >= weekStartKey(new Date(), dayResetTimeZone.value) && rowKey <= today
+      return rowKey >= currentWeekStart() && rowKey <= today
     }
 
-    return rowKey.slice(0, 7) === monthKey(new Date(), dayResetTimeZone.value)
+    return rowKey.slice(0, 7) === currentMonthKey()
   }
 
   const filteredRows = computed(() => {
@@ -76,9 +80,9 @@ export function useHistory({ ledger, preferences, pageSize }) {
     const now = new Date()
     let start = utcDateKey(now)
     const buckets = []
-    let count = historyPeriod.value === 'week' ? 7 : Number(`${monthKey(now, dayResetTimeZone.value)}-01`.slice(8, 10))
+    let count = 7
     if (historyPeriod.value !== 'week') {
-      const [year, month] = monthKey(now, dayResetTimeZone.value).split('-').map(Number)
+      const [year, month] = currentMonthKey().split('-').map(Number)
       count = new Date(Date.UTC(year, month, 0)).getUTCDate()
     }
     if (hasDateSearch.value) {
@@ -90,9 +94,9 @@ export function useHistory({ ledger, preferences, pageSize }) {
       const end = `${endYear}-${String(endMonth).padStart(2, '0')}-${String(endDay).padStart(2, '0')}`
       count = Math.max(1, Math.round((new Date(`${end}T00:00:00Z`) - new Date(`${start}T00:00:00Z`)) / 86400000) + 1)
     } else if (historyPeriod.value === 'week') {
-      start = weekStartKey(now, dayResetTimeZone.value)
+      start = currentWeekStart()
     } else {
-      start = `${monthKey(now, dayResetTimeZone.value)}-01`
+      start = `${currentMonthKey()}-01`
     }
     for (let index = 0; index < count; index += 1) {
       const key = addDays(start, index)
@@ -108,7 +112,8 @@ export function useHistory({ ledger, preferences, pageSize }) {
   const chartExpenseTotal = computed(() => chartBuckets.value.reduce((sum, bucket) => sum + bucket.expense, 0))
 
   const calendarCells = computed(() => {
-    const now = new Date(`${calendarAnchorKey.value || utcDateKey(new Date())}T12:00:00Z`)
+    const anchorKey = calendarAnchorKey.value || utcDateKey(new Date())
+    const now = new Date(`${anchorKey}T12:00:00Z`)
     let keys = []
     if (historyPeriod.value === 'day') {
       const currentMonth = monthKey(now, dayResetTimeZone.value)
@@ -119,7 +124,7 @@ export function useHistory({ ledger, preferences, pageSize }) {
       const start = weekStartKey(now, dayResetTimeZone.value)
       keys = Array.from({ length: 7 }, (_, index) => addDays(start, index))
     } else {
-      const year = Number(utcDateKey(now).slice(0, 4))
+      const year = Number(anchorKey.slice(0, 4))
       keys = Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, '0')}`)
     }
     return keys.map((key) => {
@@ -134,7 +139,7 @@ export function useHistory({ ledger, preferences, pageSize }) {
       const firstDay = historyPeriod.value === 'day'
         ? (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7
         : 0
-      return { key, label, dayNumber: historyPeriod.value === 'day' ? day : null, rows, income, expense, net: income - expense, isToday: key === utcDateKey(now), firstDay }
+      return { key, label, dayNumber: historyPeriod.value === 'day' ? day : null, rows, income, expense, net: income - expense, isToday: key === anchorKey, firstDay }
     })
   })
   const calendarWeekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']

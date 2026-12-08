@@ -80,8 +80,8 @@ async function submit() {
 .eyebrow {
   margin: 0 0 3px;
   color: var(--ink-faint);
-  font-family: 'Inter', sans-serif;
-  font-size: 11px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -89,8 +89,8 @@ async function submit() {
 h1 {
   margin: 0 0 26px;
   color: var(--ink);
-  font-family: 'Newsreader', serif;
-  font-size: 32px;
+  font-family: var(--font-ui);
+  font-size: 2rem;
   font-weight: 600;
 }
 
@@ -98,8 +98,8 @@ label {
   display: block;
   margin-bottom: 7px;
   color: var(--ink-faint);
-  font-family: 'Inter', sans-serif;
-  font-size: 12px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
 }
 
 input {
@@ -110,8 +110,8 @@ input {
   outline: none;
   background: var(--paper);
   color: var(--ink);
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-input);
 }
 
 input:focus {
@@ -127,8 +127,8 @@ button {
   background: var(--brass);
   color: var(--paper-card);
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -141,23 +141,23 @@ input:disabled {
 .error-message {
   margin: 8px 0 0;
   color: var(--red);
-  font-family: 'Inter', sans-serif;
-  font-size: 12px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
 }
 
 .sent-message {
   margin: 0 0 8px;
   color: var(--green);
-  font-family: 'Newsreader', serif;
-  font-size: 21px;
+  font-family: var(--font-ui);
+  font-size: 1.3125rem;
   line-height: 1.3;
 }
 
 .sent-hint {
   margin: 0;
   color: var(--ink-faint);
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }

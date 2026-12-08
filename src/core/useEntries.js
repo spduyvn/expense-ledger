@@ -5,7 +5,7 @@ import { addEntry, deleteEntry } from './repository'
 /** Ghi giao dịch, chuyển tiền, điều chỉnh số dư và xoá giao dịch. onSaved chạy sau khi ghi thành công. */
 export function useEntries({ ledger, notifications, preferences, onSaved = () => {} }) {
   const { entries, balancesByAccount } = ledger
-  const { error, notifyError, pushToast, setActionLoading } = notifications
+  const { error, notifyError, notifySuccess, setActionLoading } = notifications
   const { moneyUnit } = preferences
 
   const input = ref('')
@@ -55,6 +55,7 @@ export function useEntries({ ledger, notifications, preferences, onSaved = () =>
         const created = await addEntry(amount * entryDirection.value, note.value.trim() || null, selectedAccountType.value, selectedTag.value, 'transaction', countsTowardDaily.value)
         entries.value = [created, ...entries.value]
       }
+      notifySuccess(transferMode.value ? 'Đã chuyển tiền' : 'Đã ghi sổ')
       input.value = ''
       note.value = ''
       selectedTag.value = null
@@ -65,7 +66,6 @@ export function useEntries({ ledger, notifications, preferences, onSaved = () =>
       onSaved()
     } catch (e) {
       notifyError('Không lưu được. Thử lại.')
-      pushToast(error.value)
     } finally {
       setActionLoading('entry', false)
     }
@@ -112,10 +112,10 @@ export function useEntries({ ledger, notifications, preferences, onSaved = () =>
       const created = await addEntry(adjustment, 'Điều chỉnh số dư', selectedAccountType.value, null, 'adjustment')
       entries.value = [created, ...entries.value]
       cancelBalanceEdit()
+      notifySuccess('Đã cập nhật số dư')
       onSaved()
     } catch (e) {
       notifyError('Không cập nhật được số dư. Thử lại.')
-      pushToast(error.value)
     } finally {
       savingBalance.value = false
       setActionLoading('balance', false)
@@ -142,9 +142,9 @@ export function useEntries({ ledger, notifications, preferences, onSaved = () =>
           await deleteEntry(counterpart.id)
         }
       }
+      notifySuccess('Đã xoá giao dịch')
     } catch (e) {
       notifyError('Không xoá được trên máy chủ.')
-      pushToast(error.value)
       await ledger.load()
     } finally {
       setActionLoading('delete-entry', false)
