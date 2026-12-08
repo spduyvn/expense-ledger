@@ -8,8 +8,6 @@ $root = Split-Path $PSScriptRoot -Parent
 
 if (-not (Test-Path $Keystore)) { throw "Chưa có khoá tại $Keystore. Chạy scripts\create-keystore.ps1 trước." }
 
-if (-not $env:JAVA_HOME) { $env:JAVA_HOME = "$env:ProgramFiles\Android\Android Studio\jbr" }
-
 # Capacitor cần Node 24: dùng bản nvm đã cài cho riêng lần chạy này, không đổi Node mặc định.
 $node24 = Get-ChildItem "$env:LOCALAPPDATA\Author Software\nvm\installs" -Directory -Filter 'v24*' -ErrorAction SilentlyContinue | Select-Object -Last 1
 if ($node24) { $env:PATH = "$($node24.FullName);$env:PATH" }
@@ -17,8 +15,11 @@ if ([int](((node -v) -replace '^v', '') -split '\.')[0] -lt 24) { throw "Cần N
 
 $secure = Read-Host -AsSecureString "Mật khẩu khoá ký"
 $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-$saved = @{ VITE_APP_ENV = $env:VITE_APP_ENV; JAVA_TOOL_OPTIONS = $env:JAVA_TOOL_OPTIONS }
+$saved = @{ VITE_APP_ENV = $env:VITE_APP_ENV; JAVA_TOOL_OPTIONS = $env:JAVA_TOOL_OPTIONS; JAVA_HOME = $env:JAVA_HOME }
 try {
+  # Gradle cần Java 21: ưu tiên JDK đi kèm Android Studio, kể cả khi JAVA_HOME đang trỏ bản cũ hơn.
+  $jbr = "$env:ProgramFiles\Android\Android Studio\jbr"
+  if (Test-Path $jbr) { $env:JAVA_HOME = $jbr }
   $env:DMONEY_KEYSTORE = (Resolve-Path $Keystore).Path
   $env:DMONEY_KEYSTORE_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
   $env:VITE_APP_ENV = 'production'
@@ -49,4 +50,5 @@ try {
   Remove-Item Env:DMONEY_KEYSTORE, Env:DMONEY_KEYSTORE_PASSWORD -ErrorAction SilentlyContinue
   $env:VITE_APP_ENV = $saved.VITE_APP_ENV
   $env:JAVA_TOOL_OPTIONS = $saved.JAVA_TOOL_OPTIONS
+  $env:JAVA_HOME = $saved.JAVA_HOME
 }
