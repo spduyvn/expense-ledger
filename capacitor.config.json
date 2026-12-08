@@ -1,0 +1,10 @@
+{
+  "appId": "com.spduyvn.dmoney",
+  "appName": "DMoney",
+  "webDir": "dist-android",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
+}

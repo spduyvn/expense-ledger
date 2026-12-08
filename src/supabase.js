@@ -6,14 +6,16 @@ import { fetchAllRows } from './utils/paginate'
 // VITE_SUPABASE_ANON_KEY=...
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY
+  import.meta.env.VITE_SUPABASE_ANON_KEY,
+  // App Android nhận link đăng nhập qua deep link nên dùng PKCE; web giữ mặc định.
+  import.meta.env.MODE === 'android' ? { auth: { flowType: 'pkce', detectSessionInUrl: false } } : undefined
 )
 
-export async function signInWithMagicLink(email) {
+export async function signInWithMagicLink(email, redirectTo = window.location.origin) {
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: window.location.origin
+      emailRedirectTo: redirectTo
     }
   })
   if (error) throw error
@@ -25,8 +27,14 @@ export async function signInAnonymously() {
   return data.session
 }
 
-export async function signOut() {
-  const { error } = await supabase.auth.signOut()
+/** Đổi mã trong deep link đăng nhập lấy phiên. */
+export async function exchangeAuthCode(code) {
+  const { error } = await supabase.auth.exchangeCodeForSession(code)
+  if (error) throw error
+}
+
+export async function signOut(options) {
+  const { error } = await supabase.auth.signOut(options)
   if (error) throw error
 }
 
@@ -37,8 +45,8 @@ export async function getSession() {
 }
 
 export function onAuthStateChange(callback) {
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-    callback(session)
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    callback(session, event)
   })
   return data.subscription
 }

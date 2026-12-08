@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DMoney</string>
+    <string name="title_activity_main">DMoney</string>
+    <string name="package_name">com.spduyvn.dmoney</string>
+    <string name="custom_url_scheme">com.spduyvn.dmoney</string>
+</resources>
