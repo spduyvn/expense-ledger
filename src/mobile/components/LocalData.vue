@@ -4,6 +4,8 @@ import { createBackup, parseBackup } from '../../utils/backup'
 import { useApp } from '../app'
 import { saveBackupFile } from '../backupFile'
 import { localBackend } from '../local'
+import { switchingToSync } from '../switching'
+import SwitchToSync from './SwitchToSync.vue'
 
 const { preferences, ledger, notifications, confirm } = useApp()
 const { utcDateKey } = preferences
@@ -13,6 +15,7 @@ const LAST_BACKUP_KEY = 'dmoney-last-backup'
 const lastBackup = ref(localStorage.getItem(LAST_BACKUP_KEY))
 const picker = ref(null)
 const busy = ref(false)
+const switching = ref(switchingToSync())
 const dateLabel = (value) => utcDateKey(value).split('-').reverse().join('/')
 
 async function exportBackup() {
@@ -70,4 +73,6 @@ async function restore(event) {
     <button type="button" class="btn" :disabled="busy" @click="picker.click()">Khôi phục từ file</button>
     <input ref="picker" type="file" hidden aria-label="Chọn file sao lưu" @change="restore">
   </section>
+  <button type="button" class="btn" @click="switching = true">Chuyển sang đồng bộ</button>
+  <SwitchToSync v-if="switching" @close="switching = false" />
 </template>

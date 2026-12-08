@@ -449,3 +449,173 @@ begin
   if not found then raise exception 'Không tìm thấy lịch trả'; end if;
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Đồng bộ từ app Android (ghi khi mất mạng rồi gửi sau).
+-- Chỉ thêm mới; các hàm phía trên mà bản web dùng không đổi.
+-- Mỗi thao tác có op_id do máy tạo: gửi lại sẽ không ghi lần thứ hai.
+-- ID bản ghi và giờ thao tác cũng do máy gửi lên.
+-- ---------------------------------------------------------------------------
+create table if not exists applied_ops (
+  op_id uuid not null,
+  user_id uuid not null default auth.uid() references auth.users(id),
+  applied_at timestamptz not null default now(),
+  primary key (user_id, op_id)
+);
+alter table applied_ops enable row level security;
+drop policy if exists "Users can select their own applied ops" on applied_ops;
+drop policy if exists "Users can insert their own applied ops" on applied_ops;
+create policy "Users can select their own applied ops" on applied_ops for select using (user_id = auth.uid());
+create policy "Users can insert their own applied ops" on applied_ops for insert with check (user_id = auth.uid());
+
+create or replace function create_debt_account_v2(
+  p_op_id uuid,
+  p_occurred_at timestamptz,
+  p_debt_id uuid,
+  p_ledger_entry_id uuid,
+  p_debt_entry_id uuid,
+  p_name text,
+  p_note text,
+  p_opening_amount numeric,
+  p_plans jsonb default '[]'::jsonb,
+  p_debt_type text default 'owed',
+  p_due_date date default null
+) returns void
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_plan jsonb;
+begin
+  insert into applied_ops (op_id) values (p_op_id) on conflict do nothing;
+  if not found then return; end if;
+
+  if auth.uid() is null or coalesce(trim(p_name), '') = '' or p_opening_amount <= 0
+    or p_debt_type not in ('owed', 'lent') then
+    raise exception 'Thông tin khoản nợ không hợp lệ';
+  end if;
+
+  insert into debt_accounts (id, name, note, debt_type, due_date, created_at)
+  values (p_debt_id, trim(p_name), p_note, p_debt_type, p_due_date, p_occurred_at);
+  if p_debt_type = 'lent' then
+    insert into entries (id, amount, note, account_type, entry_type, counts_toward_daily, created_at)
+    values (p_ledger_entry_id, -p_opening_amount, coalesce(p_note, 'Cho vay: ' || trim(p_name)), 'bank', 'transaction', true, p_occurred_at);
+  end if;
+  insert into debt_entries (id, debt_id, amount, entry_type, note, ledger_entry_id, occurred_at, created_at)
+  values (p_debt_entry_id, p_debt_id, p_opening_amount, 'opening',
+    coalesce(p_note, case when p_debt_type = 'lent' then 'Cho vay ban đầu' else 'Dư nợ ban đầu' end),
+    case when p_debt_type = 'lent' then p_ledger_entry_id end, p_occurred_at, p_occurred_at);
+
+  for v_plan in select value from jsonb_array_elements(coalesce(p_plans, '[]'::jsonb)) loop
+    insert into debt_month_plans (debt_id, month, planned_amount)
+    values (p_debt_id, (v_plan->>'month')::date, (v_plan->>'amount')::numeric)
+    on conflict (debt_id, month) do update
+      set planned_amount = debt_month_plans.planned_amount + excluded.planned_amount;
+  end loop;
+end;
+$$;
+
+create or replace function add_debt_increase_v2(
+  p_op_id uuid,
+  p_occurred_at timestamptz,
+  p_debt_entry_id uuid,
+  p_debt_id uuid,
+  p_amount numeric,
+  p_note text,
+  p_plans jsonb default '[]'::jsonb
+) returns void
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_plan jsonb;
+begin
+  insert into applied_ops (op_id) values (p_op_id) on conflict do nothing;
+  if not found then return; end if;
+
+  if p_amount <= 0 or not exists (select 1 from debt_accounts where id = p_debt_id and user_id = auth.uid()) then
+    raise exception 'Khoản nợ hoặc số tiền không hợp lệ';
+  end if;
+  insert into debt_entries (id, debt_id, amount, entry_type, note, occurred_at, created_at)
+  values (p_debt_entry_id, p_debt_id, p_amount, 'increase', p_note, p_occurred_at, p_occurred_at);
+  for v_plan in select value from jsonb_array_elements(coalesce(p_plans, '[]'::jsonb)) loop
+    insert into debt_month_plans (debt_id, month, planned_amount)
+    values (p_debt_id, (v_plan->>'month')::date, (v_plan->>'amount')::numeric)
+    on conflict (debt_id, month) do update
+      set planned_amount = debt_month_plans.planned_amount + excluded.planned_amount;
+  end loop;
+end;
+$$;
+
+create or replace function pay_debt_v2(
+  p_op_id uuid,
+  p_occurred_at timestamptz,
+  p_ledger_entry_id uuid,
+  p_debt_entry_id uuid,
+  p_debt_id uuid,
+  p_amount numeric,
+  p_account_type text,
+  p_note text default null
+) returns void
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_balance numeric;
+  v_name text;
+  v_debt_type text;
+begin
+  insert into applied_ops (op_id) values (p_op_id) on conflict do nothing;
+  if not found then return; end if;
+
+  select coalesce(sum(amount), 0), max(debt_accounts.name), max(debt_accounts.debt_type)
+  into v_balance, v_name, v_debt_type
+  from debt_entries
+  join debt_accounts on debt_accounts.id = debt_entries.debt_id
+  where debt_entries.debt_id = p_debt_id and debt_entries.user_id = auth.uid()
+  group by debt_entries.debt_id;
+
+  if p_amount <= 0 or v_balance is null or p_amount > v_balance then
+    raise exception 'Số tiền trả không hợp lệ';
+  end if;
+  if p_account_type not in ('cash', 'bank', 'wallet') then
+    raise exception 'Nguồn tiền không hợp lệ';
+  end if;
+
+  insert into entries (id, amount, note, account_type, tag, entry_type, counts_toward_daily, created_at)
+  values (
+    p_ledger_entry_id,
+    case when v_debt_type = 'lent' then p_amount else -p_amount end,
+    coalesce(p_note, case when v_debt_type = 'lent' then 'Thu hồi khoản vay: ' else 'Trả nợ: ' end || v_name),
+    p_account_type,
+    case when v_debt_type = 'lent' then null else 'Trả nợ' end,
+    'transaction',
+    true,
+    p_occurred_at
+  );
+
+  insert into debt_entries (id, debt_id, amount, entry_type, note, ledger_entry_id, occurred_at, created_at)
+  values (p_debt_entry_id, p_debt_id, -p_amount, 'payment',
+    coalesce(p_note, case when v_debt_type = 'lent' then 'Thu hồi: ' else 'Thanh toán: ' end || v_name),
+    p_ledger_entry_id, p_occurred_at, p_occurred_at);
+end;
+$$;
+
+-- Xoá lại khoản đã xoá không phải là lỗi, nên không cần op_id.
+create or replace function delete_debt_account_v2(p_debt_id uuid)
+returns void
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  delete from entries where id in (
+    select ledger_entry_id from debt_entries
+    where debt_id = p_debt_id and ledger_entry_id is not null and user_id = auth.uid()
+  );
+  delete from debt_accounts where id = p_debt_id and user_id = auth.uid();
+end;
+$$;

@@ -87,4 +87,16 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"; .\android\gradle
 
 APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-`build:android` đọc thêm `.env.android` để APK không dùng đăng nhập ẩn danh. APK dùng được ở chế độ **Chỉ trên máy này**: không cần tài khoản hay mạng, sao lưu và khôi phục bằng file trong Cài đặt. Chế độ đồng bộ chưa dùng được vì Magic Link chưa quay lại được app (giai đoạn 4).
+`build:android` đọc thêm `.env.android` để APK không dùng đăng nhập ẩn danh. Lần đầu mở, app hỏi nơi lưu sổ:
+
+- **Chỉ trên máy này**: không cần tài khoản hay mạng, sao lưu và khôi phục bằng file trong Cài đặt.
+- **Đồng bộ với tài khoản**: dùng chung dữ liệu với web, ghi được khi mất mạng rồi gửi sau.
+
+### Chuẩn bị Supabase cho chế độ đồng bộ
+
+Làm một lần:
+
+1. Chạy lại toàn bộ `supabase_schema.sql` trong SQL Editor (thêm bảng `applied_ops` và các hàm `_v2`; phần web đang dùng không đổi).
+2. Vào **Authentication → URL Configuration → Redirect URLs**, thêm `com.spduyvn.dmoney://auth-callback`.
+
+Link đăng nhập phải được mở trên chính điện thoại đã bấm gửi.

@@ -2,9 +2,6 @@
 import { onMounted } from 'vue'
 import { saveMode } from '../local'
 
-// Đăng nhập trên Android chưa làm xong; chỉ bản thử (đăng nhập ẩn danh) dùng được chế độ đồng bộ.
-const syncReady = import.meta.env.VITE_APP_ENV === 'local'
-
 onMounted(() => {
   document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 })
@@ -18,9 +15,10 @@ onMounted(() => {
       <b>Chỉ trên máy này</b>
       <span>Không cần tài khoản, dùng được khi không có mạng. Gỡ app là mất dữ liệu nếu chưa xuất file sao lưu.</span>
     </button>
-    <button type="button" class="choice" :disabled="!syncReady" @click="saveMode('sync')">
+    <button type="button" class="choice" @click="saveMode('sync')">
       <b>Đồng bộ với tài khoản</b>
-      <span>{{ syncReady ? 'Bản thử: đăng nhập ẩn danh, cần có mạng.' : 'Chưa dùng được trong bản này.' }}</span>
+      <span>Đăng nhập bằng email. Dữ liệu dùng chung với bản web, vẫn ghi sổ được khi mất mạng.</span>
     </button>
+    <p class="muted">Có thể đổi lại trong Cài đặt.</p>
   </main>
 </template>

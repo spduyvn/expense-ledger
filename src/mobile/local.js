@@ -1,5 +1,7 @@
-// Chế độ lưu dữ liệu của app Android và kho IndexedDB cho chế độ chỉ trên máy.
+// Chế độ lưu dữ liệu của app Android và kho IndexedDB trên máy.
 import { createLocalBackend } from '../core/localBackend'
+import { createSyncBackend } from '../core/syncBackend'
+import { syncRemote } from '../core/syncRemote'
 
 const MODE_KEY = 'dmoney-mobile-mode'
 
@@ -45,7 +47,11 @@ async function transaction(mode, action) {
   })
 }
 
-export const localBackend = createLocalBackend({
-  read: () => transaction('readonly', (store) => store.get('data')),
-  write: (data) => transaction('readwrite', (store) => store.put(data, 'data'))
+// Mỗi chế độ một bản ghi riêng để chuyển qua lại không đè dữ liệu của nhau.
+const storage = (key) => ({
+  read: () => transaction('readonly', (store) => store.get(key)),
+  write: (value) => transaction('readwrite', (store) => store.put(value, key))
 })
+
+export const localBackend = createLocalBackend(storage('data'))
+export const syncBackend = createSyncBackend({ storage: storage('sync'), remote: syncRemote })

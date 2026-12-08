@@ -1,7 +1,14 @@
+<script setup>
+import LoginForm from '../components/LoginForm.vue'
+import { saveMode } from '../local'
+</script>
+
 <template>
-  <main class="center">
-    <h1>DMoney</h1>
-    <p>Đăng nhập trên app Android chưa sẵn sàng.</p>
-    <p class="muted">Chế độ chỉ lưu trên máy và chế độ đồng bộ đang được làm ở các bước sau.</p>
+  <main class="welcome">
+    <div class="logo" aria-hidden="true">D</div>
+    <h1>Đăng nhập để đồng bộ</h1>
+    <p class="muted">Dùng cùng email với bản web để thấy cùng dữ liệu.</p>
+    <LoginForm />
+    <button type="button" class="link-btn" @click="saveMode(null)">Chọn lại nơi lưu sổ</button>
   </main>
 </template>

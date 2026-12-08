@@ -105,7 +105,7 @@ Access token hết hạn sau một thời gian. Khi offline không làm mới đ
 
 Magic Link hiện quay về `window.location.origin`, trong APK địa chỉ này không mở lại được app.
 
-- Dùng deep link, ví dụ `com.dmoney.app://auth-callback`, với PKCE.
+- Dùng deep link `com.spduyvn.dmoney://auth-callback` với PKCE.
 - Thêm URL này vào **Supabase → Authentication → URL Configuration → Redirect URLs**.
 - Người dùng phải mở email trên chính điện thoại đã bấm gửi.
 - Dùng cùng email với bản web để thấy cùng dữ liệu.
@@ -139,7 +139,7 @@ src/mobile/    # giao diện Android
 | 1 | Tách nghiệp vụ khỏi `App.vue`; thêm Capacitor; chốt application ID | Web chạy như cũ, APK debug mở được | đã xong |
 | 2 | Mockup và giao diện Android | Bạn duyệt mockup; đủ màn hình trên máy thật | đã code, chờ thử trên máy thật |
 | 3 | **Chế độ chỉ trên máy**: repository, IndexedDB, nợ cục bộ, sao lưu | Dùng đầy đủ không cần tài khoản. Có APK dùng cá nhân được | đã code, chờ thử trên máy thật |
-| 4 | **Chế độ đồng bộ**: đăng nhập, hàng đợi, RPC v2, đổi chế độ | Offline rồi có mạng, web thấy đúng, không trùng | 5–6 ngày |
+| 4 | **Chế độ đồng bộ**: đăng nhập, hàng đợi, RPC v2, đổi chế độ | Offline rồi có mạng, web thấy đúng, không trùng | đã code, chờ chạy SQL và thử trên máy thật |
 | 5 | APK release, ký, đánh phiên bản | Cài đè giữ nguyên dữ liệu | 1 ngày |
 | 6 | Google Play (khi cần) | Mục 10 | chưa ước lượng |
 

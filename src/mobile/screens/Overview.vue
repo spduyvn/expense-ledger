@@ -2,11 +2,12 @@
 import { computed, ref } from 'vue'
 import { accountTypes } from '../../core/accounts'
 import { useApp } from '../app'
+import { syncLabel } from '../logic'
 import Icon from '../components/Icon.vue'
 import Sheet from '../components/Sheet.vue'
 import EntryRow from '../components/EntryRow.vue'
 
-const { openEvents, tab, overlay, today, preferences, ledger, entryActions, debtActions, notifications } = useApp()
+const { openEvents, syncStatus, tab, overlay, today, preferences, ledger, entryActions, debtActions, notifications } = useApp()
 const { balancesHidden, dayResetTimeZone, moneyUnit, toggleBalances, fmt } = preferences
 const { loading, entries, events, currentBalance, balancesByAccount, todayRows, dailyIncome, dailyExpense, load } = ledger
 const { currentMonthDebt, nextMonthDebt } = debtActions
@@ -15,6 +16,7 @@ const { selectedAccountType, editingBalance, balanceInput, savingBalance, startB
 const dateLabel = computed(() => new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: dayResetTimeZone.value }).format(today.value))
 const money = (value) => balancesHidden.value ? '••••••' : fmt(value)
 const limit = ref(20)
+const syncText = computed(() => syncLabel(syncStatus.value))
 const adjusting = computed(() => accountTypes.find((account) => account.value === selectedAccountType.value))
 
 function adjust(value) {
@@ -27,6 +29,7 @@ function adjust(value) {
   <main class="screen">
     <div class="title-row">
       <div style="flex: 1"><p class="muted">{{ dateLabel }}</p><h1>DMoney</h1></div>
+      <button v-if="syncText" type="button" class="chip" :class="{ neg: syncStatus.failed }" @click="overlay = 'settings'">{{ syncText }}</button>
       <button type="button" class="icon-btn" aria-label="Cài đặt" @click="overlay = 'settings'"><Icon name="gear" /></button>
     </div>
 

@@ -9,7 +9,8 @@ export function useSession({ isLocalEnvironment, ledger, notifications }) {
 
   async function getLocalSession() {
     const currentSession = await getSession()
-    if (currentSession?.user?.is_anonymous) return currentSession
+    // Phiên offline của chế độ đồng bộ phải giữ nguyên, đăng xuất sẽ mất thao tác chưa gửi.
+    if (currentSession?.user?.is_anonymous || currentSession?.offline) return currentSession
     if (currentSession) await signOut()
     return signInAnonymously()
   }

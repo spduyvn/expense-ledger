@@ -54,7 +54,7 @@ h1, h2, h3, p { margin: 0; }
 .actions { display: flex; gap: 8px; }
 .actions > .btn { flex: 1; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--field); background: var(--card); font-size: 14px; font-weight: 500; }
+.chip { white-space: nowrap; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--field); background: var(--card); font-size: 14px; font-weight: 500; }
 .chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
 .field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }

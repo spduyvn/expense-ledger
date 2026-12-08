@@ -14,7 +14,8 @@ import { useEvents } from '../core/useEvents'
 import { useHistory } from '../core/useHistory'
 import { useMonthlyReport } from '../core/useMonthlyReport'
 import { appKey, closeTopLayer } from './app'
-import { readMode } from './local'
+import { readMode, syncBackend } from './local'
+import { switchingToSync } from './switching'
 import Icon from './components/Icon.vue'
 import Sheet from './components/Sheet.vue'
 import Overview from './screens/Overview.vue'
@@ -62,6 +63,13 @@ function answer(value) {
 const tagActions = useTags({ ledger, notifications, selectedTag: entryActions.selectedTag, confirm: (message) => confirm(message, { title: 'Xoá thẻ?', okLabel: 'Xoá' }) })
 const debtActions = useDebts({ ledger, notifications, preferences })
 const eventActions = useEvents({ ledger, notifications, preferences, confirm: (message) => confirm(message, { title: 'Xoá sự kiện?', okLabel: 'Xoá' }) })
+// Chế độ đồng bộ: theo dõi hàng đợi và tải lại sổ khi server có thay đổi.
+const syncStatus = ref(null)
+const syncNow = () => { if (!localMode && sessionState.session.value) syncBackend.sync() }
+const stopSyncListeners = localMode ? [] : [
+  syncBackend.onStatus((status) => { syncStatus.value = status }),
+  syncBackend.onChange(() => ledger.load())
+]
 const history = useHistory({ ledger, preferences, pageSize: 10 })
 const report = useMonthlyReport({ ledger, preferences })
 
@@ -118,14 +126,20 @@ onMounted(async () => {
     nativeListeners.push(await NativeApp.addListener('appStateChange', ({ isActive }) => {
       if (!isActive) return
       today.value = new Date()
-      if (sessionState.session.value) ledger.load()
+      if (!sessionState.session.value) return
+      ledger.load()
+      syncNow()
     }))
   }
   history.historyPeriod.value = 'day'
   preferences.loadPreferences()
   history.initCalendar()
   await nextTick()
+  window.addEventListener('online', syncNow)
+  // Đang dở việc chuyển sang đồng bộ (ví dụ vừa mở lại từ link đăng nhập).
+  if (localMode && switchingToSync()) overlay.value = 'settings'
   await sessionState.startSession()
+  syncNow()
 })
 
 onUnmounted(() => {
@@ -133,10 +147,12 @@ onUnmounted(() => {
   document.removeEventListener('keydown', onKeydown)
   nativeListeners.forEach((listener) => listener.remove())
   sessionState.stopSession()
+  window.removeEventListener('online', syncNow)
+  stopSyncListeners.forEach((stop) => stop())
 })
 
 provide(appKey, {
-  localMode, isLocalEnvironment, tab, overlay, today, theme, openEntry, openEvents, closeEvents, confirm,
+  localMode, isLocalEnvironment, syncStatus, tab, overlay, today, theme, openEntry, openEvents, closeEvents, confirm,
   notifications, preferences, ledger, sessionState, entryActions, tagActions, debtActions, eventActions, history, report
 })
 

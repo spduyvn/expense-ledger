@@ -46,3 +46,27 @@ export function dayTitle(key, todayKey) {
   if (key === todayKey) return `Hôm nay · ${label}`
   return `${weekday} · ${label}${todayKey.startsWith(`${year}-`) ? '' : `/${year}`}`
 }
+
+/** Nhãn ngắn cho trạng thái đồng bộ; rỗng khi không dùng đồng bộ. */
+export function syncLabel(status) {
+  if (!status) return ''
+  if (status.failed) return 'Lỗi đồng bộ'
+  if (status.offline) return status.pending ? `Chờ gửi ${status.pending}` : 'Ngoại tuyến'
+  if (status.syncing) return 'Đang đồng bộ'
+  return status.pending ? `Chờ gửi ${status.pending}` : 'Đã đồng bộ'
+}
+
+const operationNames = {
+  addEntry: 'Ghi giao dịch', deleteEntry: 'Xoá giao dịch', addEvent: 'Tạo sự kiện', deleteEvent: 'Xoá sự kiện',
+  addTags: 'Thêm thẻ', updateTag: 'Đổi tên thẻ', deleteTag: 'Xoá thẻ', createDebtAccount: 'Tạo khoản nợ',
+  addDebtIncrease: 'Ghi phát sinh nợ', payDebt: 'Thanh toán nợ', updateDebtAccount: 'Sửa khoản nợ',
+  deleteDebtAccount: 'Xoá khoản nợ', saveDebtPlan: 'Lưu lịch trả', deleteDebtPlan: 'Xoá lịch trả'
+}
+
+/** Mô tả thao tác bị server từ chối để người dùng quyết định giữ hay bỏ. */
+export function describeOperation({ name, args }, fmt) {
+  const amount = args.amount ?? args.openingAmount
+  const subject = args.name ?? args.note ?? args.names?.join(', ')
+  return [operationNames[name] || name, subject, amount === undefined ? null : fmt(amount)].filter(Boolean).join(' · ')
+}
+

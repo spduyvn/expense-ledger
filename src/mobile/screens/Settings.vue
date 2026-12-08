@@ -3,10 +3,10 @@ import { computed } from 'vue'
 import { useApp, useBackHandler } from '../app'
 import Icon from '../components/Icon.vue'
 import LocalData from '../components/LocalData.vue'
-import { saveMode } from '../local'
+import SyncData from '../components/SyncData.vue'
 import Sheet from '../components/Sheet.vue'
 
-const { openEvents, localMode, isLocalEnvironment, overlay, theme, preferences, ledger, tagActions, sessionState, confirm } = useApp()
+const { openEvents, localMode, overlay, theme, preferences, ledger, tagActions } = useApp()
 const { moneyUnit, dayResetTimeZone, balancesHidden, setMoneyUnit, setDayResetTimeZone, toggleBalances } = preferences
 const { tags, events } = ledger
 const { tagModalOpen, tagInput, editingTagId, editingTagName, openTagModal, closeTagModal, startTagEdit, cancelTagEdit, submitTag, saveTag, removeTag } = tagActions
@@ -22,12 +22,6 @@ const timeZones = [
 const zoneOptions = computed(() => timeZones.some(([value]) => value === dayResetTimeZone.value)
   ? timeZones
   : [[dayResetTimeZone.value, `Theo thiết bị (${dayResetTimeZone.value})`], ...timeZones])
-
-async function signOut() {
-  if (!await confirm('Đăng xuất khỏi thiết bị này?', { title: 'Đăng xuất', okLabel: 'Đăng xuất' })) return
-  close()
-  await sessionState.endSession()
-}
 </script>
 
 <template>
@@ -49,11 +43,7 @@ async function signOut() {
       <button type="button" class="btn" @click="openTagModal">Quản lý thẻ ({{ tags.length }})</button>
       <button type="button" class="btn" @click="openEvents">Sự kiện ({{ events.length }})</button>
       <LocalData v-if="localMode" />
-      <template v-else-if="isLocalEnvironment">
-        <p class="muted">Bản thử: đang dùng đăng nhập ẩn danh.</p>
-        <button type="button" class="btn" @click="saveMode(null)">Chọn lại nơi lưu sổ</button>
-      </template>
-      <button v-else type="button" class="btn danger" @click="signOut">Đăng xuất</button>
+      <SyncData v-else />
     </main>
 
     <Sheet v-if="tagModalOpen" title="Quản lý thẻ" @close="closeTagModal">
