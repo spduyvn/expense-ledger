@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { parseMoney, parseSignedMoney, toMoneyInput } from '../utils/money'
-import { addEntry, deleteEntry } from '../supabase'
+import { addEntry, deleteEntry } from './repository'
 
 /** Ghi giao dịch, chuyển tiền, điều chỉnh số dư và xoá giao dịch. onSaved chạy sau khi ghi thành công. */
 export function useEntries({ ledger, notifications, preferences, onSaved = () => {} }) {

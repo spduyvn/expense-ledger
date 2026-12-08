@@ -14,6 +14,7 @@ import { useEvents } from '../core/useEvents'
 import { useHistory } from '../core/useHistory'
 import { useMonthlyReport } from '../core/useMonthlyReport'
 import { appKey, closeTopLayer } from './app'
+import { readMode } from './local'
 import Icon from './components/Icon.vue'
 import Sheet from './components/Sheet.vue'
 import Overview from './screens/Overview.vue'
@@ -25,7 +26,9 @@ import Settings from './screens/Settings.vue'
 import Events from './screens/Events.vue'
 import Login from './screens/Login.vue'
 
-const isLocalEnvironment = import.meta.env.VITE_APP_ENV === 'local'
+const localMode = readMode() === 'local'
+// Bản thử đăng nhập ẩn danh vào Supabase; không áp dụng khi dữ liệu nằm trên máy.
+const isLocalEnvironment = !localMode && import.meta.env.VITE_APP_ENV === 'local'
 const tabs = [
   { key: 'overview', label: 'Tổng quan', icon: 'home', view: Overview },
   { key: 'entries', label: 'Giao dịch', icon: 'list', view: Entries },
@@ -42,7 +45,7 @@ const today = ref(new Date())
 
 const notifications = useNotifications()
 const preferences = usePreferences()
-const ledger = useLedgerData({ notifications, preferences })
+const ledger = useLedgerData({ notifications, preferences, ...(localMode && { loadErrorMessage: 'Không đọc được dữ liệu trên máy. Đừng xoá dữ liệu app, hãy đóng app rồi mở lại.' }) })
 const sessionState = useSession({ isLocalEnvironment, ledger, notifications })
 const entryActions = useEntries({ ledger, notifications, preferences, onSaved: () => { if (overlay.value === 'add') overlay.value = null } })
 
@@ -133,7 +136,7 @@ onUnmounted(() => {
 })
 
 provide(appKey, {
-  isLocalEnvironment, tab, overlay, today, theme, openEntry, openEvents, closeEvents, confirm,
+  localMode, isLocalEnvironment, tab, overlay, today, theme, openEntry, openEvents, closeEvents, confirm,
   notifications, preferences, ledger, sessionState, entryActions, tagActions, debtActions, eventActions, history, report
 })
 

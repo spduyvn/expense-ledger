@@ -87,4 +87,4 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"; .\android\gradle
 
 APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-`build:android` đọc thêm `.env.android` để APK không dùng đăng nhập ẩn danh. Hiện APK mới dừng ở màn hình đăng nhập: Magic Link chưa quay lại được app (làm ở giai đoạn 4), chế độ không cần đăng nhập làm ở giai đoạn 3.
+`build:android` đọc thêm `.env.android` để APK không dùng đăng nhập ẩn danh. APK dùng được ở chế độ **Chỉ trên máy này**: không cần tài khoản hay mạng, sao lưu và khôi phục bằng file trong Cài đặt. Chế độ đồng bộ chưa dùng được vì Magic Link chưa quay lại được app (giai đoạn 4).

@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { addTags, deleteTag, updateTag } from '../supabase'
+import { addTags, deleteTag, updateTag } from './repository'
 
 function normalizeName(value) {
   return String(value ?? '').toLocaleLowerCase('vi-VN').trim()

@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { monthKey } from '../utils/date'
-import { addDebtIncrease, createDebtAccount, deleteDebtAccount, deleteDebtPlan, payDebt, saveDebtPlan, updateDebtAccount } from '../supabase'
+import { addDebtIncrease, createDebtAccount, deleteDebtAccount, deleteDebtPlan, payDebt, saveDebtPlan, updateDebtAccount } from './repository'
 
 /** Số liệu và thao tác khoản nợ. onCreated chạy sau khi tạo khoản mới. */
 export function useDebts({ ledger, notifications, preferences, onCreated = () => {} }) {

@@ -2,9 +2,11 @@
 import { computed } from 'vue'
 import { useApp, useBackHandler } from '../app'
 import Icon from '../components/Icon.vue'
+import LocalData from '../components/LocalData.vue'
+import { saveMode } from '../local'
 import Sheet from '../components/Sheet.vue'
 
-const { openEvents, isLocalEnvironment, overlay, theme, preferences, ledger, tagActions, sessionState, confirm } = useApp()
+const { openEvents, localMode, isLocalEnvironment, overlay, theme, preferences, ledger, tagActions, sessionState, confirm } = useApp()
 const { moneyUnit, dayResetTimeZone, balancesHidden, setMoneyUnit, setDayResetTimeZone, toggleBalances } = preferences
 const { tags, events } = ledger
 const { tagModalOpen, tagInput, editingTagId, editingTagName, openTagModal, closeTagModal, startTagEdit, cancelTagEdit, submitTag, saveTag, removeTag } = tagActions
@@ -46,8 +48,12 @@ async function signOut() {
       </section>
       <button type="button" class="btn" @click="openTagModal">Quản lý thẻ ({{ tags.length }})</button>
       <button type="button" class="btn" @click="openEvents">Sự kiện ({{ events.length }})</button>
-      <button v-if="!isLocalEnvironment" type="button" class="btn danger" @click="signOut">Đăng xuất</button>
-      <p v-else class="muted">Bản thử: đang dùng đăng nhập ẩn danh.</p>
+      <LocalData v-if="localMode" />
+      <template v-else-if="isLocalEnvironment">
+        <p class="muted">Bản thử: đang dùng đăng nhập ẩn danh.</p>
+        <button type="button" class="btn" @click="saveMode(null)">Chọn lại nơi lưu sổ</button>
+      </template>
+      <button v-else type="button" class="btn danger" @click="signOut">Đăng xuất</button>
     </main>
 
     <Sheet v-if="tagModalOpen" title="Quản lý thẻ" @close="closeTagModal">

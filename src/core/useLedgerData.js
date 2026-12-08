@@ -1,11 +1,11 @@
 import { computed, ref } from 'vue'
 import { calculateBalances } from '../utils/ledger'
-import { addTags, fetchDebtData, fetchEntries, fetchEventEntries, fetchEvents, fetchTags } from '../supabase'
+import { addTags, fetchDebtData, fetchEntries, fetchEventEntries, fetchEvents, fetchTags } from './repository'
 
 const defaultTagNames = ['Ăn uống', 'Di chuyển', 'Mua sắm', 'Hoá đơn', 'Giải trí', 'Sức khoẻ', 'Khác']
 
 /** Dữ liệu sổ đã tải cùng các số liệu suy ra từ toàn bộ lịch sử. */
-export function useLedgerData({ notifications, preferences }) {
+export function useLedgerData({ notifications, preferences, loadErrorMessage = 'Không tải được sổ. Kiểm tra kết nối Supabase.' }) {
   const entries = ref([])
   const tags = ref([])
   const debtAccounts = ref([])
@@ -29,7 +29,7 @@ export function useLedgerData({ notifications, preferences }) {
       events.value = await Promise.all(loadedEvents.map(async (event) => ({ ...event, entries: await fetchEventEntries(event.id) })))
       await seedDefaultTags()
     } catch (e) {
-      notifications.notifyError('Không tải được sổ. Kiểm tra kết nối Supabase.')
+      notifications.notifyError(loadErrorMessage)
     } finally {
       loading.value = false
     }

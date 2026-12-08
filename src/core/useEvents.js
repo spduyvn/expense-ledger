@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { parseMoney } from '../utils/money'
-import { addEntry, addEvent, deleteEvent } from '../supabase'
+import { addEntry, addEvent, deleteEvent } from './repository'
 
 export function useEvents({ ledger, notifications, preferences, confirm = (message) => window.confirm(message) }) {
   const { entries, events, load } = ledger

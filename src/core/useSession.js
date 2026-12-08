@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { getSession, onAuthStateChange, signInAnonymously, signOut } from '../supabase'
+import { getSession, onAuthStateChange, signInAnonymously, signOut } from './repository'
 
 export function useSession({ isLocalEnvironment, ledger, notifications }) {
   const session = ref(null)
