@@ -1,6 +1,6 @@
 <script setup>
 import { useBackHandler } from '../app'
-import Icon from './Icon.vue'
+import Icon from '../../components/Icon.vue'
 
 defineProps({ title: { type: String, required: true } })
 const emit = defineEmits(['close'])

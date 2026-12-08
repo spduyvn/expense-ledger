@@ -4,7 +4,7 @@ import { accountLabel } from '../../core/accounts'
 import { searchEntries } from '../../utils/ledger'
 import { useApp } from '../app'
 import { dayTitle, groupByDay } from '../logic'
-import Icon from '../components/Icon.vue'
+import Icon from '../../components/Icon.vue'
 import Sheet from '../components/Sheet.vue'
 import EntryRow from '../components/EntryRow.vue'
 
@@ -31,23 +31,27 @@ const dayRows = computed(() => selectedDay.value ? withBalance.value.filter((row
 
 <template>
   <main class="screen">
-    <div class="title-row"><h1>Giao dịch</h1><button type="button" class="chip" @click="mode = mode === 'list' ? 'calendar' : 'list'">{{ mode === 'list' ? 'Xem lịch' : 'Xem danh sách' }}</button></div>
+    <div class="title-row"><h1>Giao dịch</h1></div>
+    <div class="segmented" role="group" aria-label="Cách xem">
+      <button type="button" :class="{ on: mode === 'list' }" :aria-pressed="mode === 'list'" @click="mode = 'list'"><Icon name="list" :size="18" />Danh sách</button>
+      <button type="button" :class="{ on: mode === 'calendar' }" :aria-pressed="mode === 'calendar'" @click="mode = 'calendar'"><Icon name="calendar" :size="18" />Lịch</button>
+    </div>
 
     <template v-if="mode === 'list'">
-      <input v-model="query" class="input" type="search" aria-label="Tìm giao dịch" placeholder="Tìm ghi chú, thẻ, số tiền">
+      <div class="search"><Icon name="search" :size="20" /><input v-model="query" class="input" type="search" aria-label="Tìm giao dịch" placeholder="Tìm ghi chú, thẻ, số tiền"></div>
       <p v-if="!groups.length" class="empty">{{ query ? 'Không có giao dịch phù hợp.' : 'Sổ còn trống.' }}</p>
-      <section v-for="group in groups" :key="group.key" class="card">
-        <div class="line muted"><b>{{ dayTitle(group.key, todayKey) }}</b><b>{{ signed(netByDay.get(group.key)) }}</b></div>
-        <EntryRow v-for="row in group.rows" :key="row.id" :row="row" />
+      <section v-for="group in groups" :key="group.key" class="section">
+        <div class="section-head muted"><b>{{ dayTitle(group.key, todayKey) }}</b><b>{{ signed(netByDay.get(group.key)) }}</b></div>
+        <div class="card list"><EntryRow v-for="row in group.rows" :key="row.id" :row="row" /></div>
       </section>
       <button v-if="matches.length > limit" type="button" class="btn" @click="limit += 50">Xem thêm</button>
     </template>
 
     <template v-else>
-      <div class="line">
-        <button type="button" class="icon-btn" aria-label="Tháng trước" @click="moveCalendar(-1)"><Icon name="left" /></button>
+      <div class="month-nav">
+        <button type="button" class="icon-btn filled" aria-label="Tháng trước" @click="moveCalendar(-1)"><Icon name="left" /></button>
         <b>{{ calendarTitle }}</b>
-        <button type="button" class="icon-btn" aria-label="Tháng sau" :disabled="!calendarCanNext" @click="moveCalendar(1)"><Icon name="right" /></button>
+        <button type="button" class="icon-btn filled" aria-label="Tháng sau" :disabled="!calendarCanNext" @click="moveCalendar(1)"><Icon name="right" /></button>
       </div>
       <div class="calendar">
         <span v-for="weekday in calendarWeekdays" :key="weekday" class="muted">{{ weekday }}</span>
@@ -61,7 +65,7 @@ const dayRows = computed(() => selectedDay.value ? withBalance.value.filter((row
     </template>
 
     <Sheet v-if="selectedDay" :title="dayTitle(selectedDay, todayKey)" @close="selectedDay = null">
-      <div class="card"><EntryRow v-for="row in dayRows" :key="row.id" :row="row" /><p v-if="!dayRows.length" class="empty">Không còn giao dịch.</p></div>
+      <div class="card list"><EntryRow v-for="row in dayRows" :key="row.id" :row="row" /><p v-if="!dayRows.length" class="empty">Không còn giao dịch.</p></div>
     </Sheet>
   </main>
 </template>

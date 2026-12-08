@@ -12,6 +12,8 @@ import DebtSchedule from './components/DebtSchedule.vue'
 import EventsPage from './components/EventsPage.vue'
 import MonthlyReport from './components/MonthlyReport.vue'
 import ToastStack from './components/ToastStack.vue'
+import DebtSummary from './components/DebtSummary.vue'
+import Icon from './components/Icon.vue'
 import { accountTypes, balanceAccountTypes, accountLabel } from './core/accounts'
 import { useNotifications } from './core/useNotifications'
 import { usePreferences } from './core/usePreferences'
@@ -29,6 +31,13 @@ const isLocalEnvironment = import.meta.env.VITE_APP_ENV === 'local'
 const pageSize = 10
 
 const activeView = ref('today')
+const navItems = [
+  { key: 'today', label: 'Sổ cái', icon: 'book' },
+  { key: 'report', label: 'Báo cáo', icon: 'chart' },
+  { key: 'events', label: 'Sự kiện', icon: 'flag' }
+]
+// Lịch sử là chế độ con của Sổ cái.
+const section = computed(() => ['report', 'events'].includes(activeView.value) ? activeView.value : 'today')
 const todayPage = ref(1)
 const detailRows = ref([])
 const detailTitle = ref('')
@@ -46,8 +55,8 @@ const { toasts, error, actionLoading, notifyError, dismissToast } = notification
 
 const preferences = usePreferences()
 const {
-  balancesHidden, appearance, dayResetTimeZone, moneyUnit, textSize, currentDate,
-  loadPreferences, toggleBalances, setAppearance, setDayResetTimeZone, setMoneyUnit, setTextSize,
+  balancesHidden, theme, dayResetTimeZone, moneyUnit, textSize, currentDate,
+  loadPreferences, toggleBalances, setTheme, setDayResetTimeZone, setMoneyUnit, setTextSize,
   fmt, isSameUtcDay, fmtTime
 } = preferences
 
@@ -216,48 +225,28 @@ const detailVisibleRange = computed(() => {
   <div v-if="authLoading" class="auth-loading">Đang kiểm tra đăng nhập…</div>
   <div v-else-if="localAuthError" class="auth-loading auth-error" role="alert">{{ localAuthError }}</div>
   <Login v-else-if="!session" />
-  <div v-else class="page" :class="`appearance-${appearance}`">
-    <div class="passbook">
-      <div class="spine">
-        <span v-for="i in 14" :key="i" class="hole"></span>
-      </div>
+  <div v-else class="app">
+    <header class="app-bar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">D</span><span><h1>DMoney</h1><span class="muted">{{ currentDate }}<template v-if="isLocalEnvironment"> · bản thử</template></span></span></div>
+      <nav class="main-nav" aria-label="Khu vực ứng dụng">
+        <button v-for="item in navItems" :key="item.key" type="button" :class="{ active: section === item.key }" :aria-current="section === item.key ? 'page' : undefined" @click="activeView = item.key"><Icon :name="item.icon" :size="20" />{{ item.label }}</button>
+      </nav>
+      <button type="button" class="icon-btn settings-btn" aria-label="Mở cài đặt" title="Cài đặt" @click="settingsOpen = true"><Icon name="gear" :size="22" /></button>
+    </header>
 
-      <div class="sheet">
+    <main class="layout" :data-section="section">
+      <div class="area-hero">
         <LedgerHeader
-          :current-date="currentDate"
-          :is-local-environment="isLocalEnvironment"
           :balances-hidden="balancesHidden"
           :current-balance="currentBalance"
           :balances-by-account="balancesByAccount"
           :balance-account-types="balanceAccountTypes"
-          :current-month-debt="currentMonthDebt"
-          :next-month-debt="nextMonthDebt"
-          :current-debt="currentDebt"
-          :current-lent="currentLent"
           :format-amount="fmt"
-          @open-settings="settingsOpen = true"
           @toggle-balances="toggleBalances"
           @start-balance-edit="startBalanceEdit"
-          @open-debt-manager="openDebtManager"
-          @open-debt-schedule="openDebtSchedule"
         />
-        <EntryForm
-          v-model:input="input"
-          v-model:note="note"
-          v-model:selected-account-type="selectedAccountType"
-          v-model:selected-tag="selectedTag"
-          v-model:entry-direction="entryDirection"
-          v-model:counts-toward-daily="countsTowardDaily"
-          v-model:transfer-mode="transferMode"
-          v-model:transfer-account-type="transferAccountType"
-          :loading="actionLoading.entry"
-          :money-unit="moneyUnit"
-          :account-types="accountTypes"
-          :tags="tags"
-          @submit="submit"
-        />
-        <form v-if="editingBalance" class="balance-form" @submit.prevent="saveBalance">
-          <label for="balance-input">Đặt số dư hiện tại</label>
+        <form v-if="editingBalance" class="card balance-form" @submit.prevent="saveBalance">
+          <label for="balance-input">Đặt số dư hiện tại của {{ accountLabel(selectedAccountType) }}</label>
           <input
             id="balance-input"
             v-model="balanceInput"
@@ -274,21 +263,29 @@ const detailVisibleRange = computed(() => {
           </button>
           <p class="balance-help">Chênh lệch sẽ được ghi vào sổ để số dư luôn tính luỹ kế.</p>
         </form>
-        <p v-if="error" class="error">{{ error }}</p>
+      </div>
 
-        <nav class="view-tabs" aria-label="Khu vực ứng dụng">
-          <button type="button" :class="{ active: activeView !== 'events' && activeView !== 'report' }" :aria-current="activeView !== 'events' && activeView !== 'report' ? 'page' : undefined" @click="activeView = 'today'">
-            Sổ cái
-          </button>
-          <button type="button" :class="{ active: activeView === 'report' }" :aria-current="activeView === 'report' ? 'page' : undefined" @click="activeView = 'report'">
-            Báo cáo
-          </button>
-          <button type="button" :class="{ active: activeView === 'events' }" :aria-current="activeView === 'events' ? 'page' : undefined" @click="activeView = 'events'">
-            Sự kiện
-          </button>
-        </nav>
+      <div class="area-form">
+        <EntryForm
+          v-model:input="input"
+          v-model:note="note"
+          v-model:selected-account-type="selectedAccountType"
+          v-model:selected-tag="selectedTag"
+          v-model:entry-direction="entryDirection"
+          v-model:counts-toward-daily="countsTowardDaily"
+          v-model:transfer-mode="transferMode"
+          v-model:transfer-account-type="transferAccountType"
+          :loading="actionLoading.entry"
+          :money-unit="moneyUnit"
+          :account-types="accountTypes"
+          :tags="tags"
+          @submit="submit"
+        />
+      </div>
 
-        <nav v-if="activeView !== 'events' && activeView !== 'report'" class="ledger-subtabs" aria-label="Chế độ sổ cái">
+      <div class="area-content">
+        <p v-if="error" class="error" role="alert">{{ error }}</p>
+        <nav v-if="section === 'today'" class="segmented ledger-subtabs" aria-label="Chế độ sổ cái">
           <button type="button" :class="{ active: activeView === 'today' }" @click="activeView = 'today'">Hôm nay</button>
           <button type="button" :class="{ active: activeView === 'history' }" @click="activeView = 'history'">Lịch sử</button>
         </nav>
@@ -377,7 +374,20 @@ const detailVisibleRange = computed(() => {
         </div>
         <div v-else class="loading">Đang mở sổ…</div>
       </div>
-    </div>
+
+      <div class="area-debt">
+        <DebtSummary
+          :balances-hidden="balancesHidden"
+          :current-month-debt="currentMonthDebt"
+          :next-month-debt="nextMonthDebt"
+          :current-debt="currentDebt"
+          :current-lent="currentLent"
+          :format-amount="fmt"
+          @open-debt-manager="openDebtManager"
+          @open-debt-schedule="openDebtSchedule"
+        />
+      </div>
+    </main>
 
     <AppDialogs
       v-model:tag-input="tagInput"
@@ -439,11 +449,11 @@ const detailVisibleRange = computed(() => {
     <SettingsModal
       :open="settingsOpen"
       :is-local-environment="isLocalEnvironment"
-      :appearance="appearance"
+      :theme="theme"
           :day-reset-time-zone="dayResetTimeZone"
           :money-unit="moneyUnit"
       @close="settingsOpen = false"
-      @update:appearance="setAppearance"
+      @update:theme="setTheme"
           @update:day-reset-time-zone="setDayResetTimeZone"
           @update:money-unit="setMoneyUnit"
       :text-size="textSize"

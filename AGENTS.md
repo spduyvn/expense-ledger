@@ -16,7 +16,7 @@ src/
   App.vue       # Toàn bộ giao diện và logic sổ giao dịch
   supabase.js   # Supabase client và các hàm CRUD giao dịch
   main.js       # Điểm khởi động Vue
-  style.css     # Biến màu và CSS toàn cục
+  styles/       # tokens.css (màu, chữ) và web.css
 supabase_schema.sql  # Schema bảng entries và RLS policy
 vite.config.js        # Vite và cấu hình PWA
 ```
@@ -78,7 +78,7 @@ RLS hiện cho phép anon đọc/ghi toàn bộ, phù hợp ứng dụng cá nh�
 - Toàn bộ file nguồn là **UTF-8**. Giữ nguyên tiếng Việt có dấu; không gây mojibake.
 - Không chỉnh sửa `dist/`, `node_modules/`, `package-lock.json` trừ khi yêu cầu liên quan trực tiếp.
 - Không chạy formatter toàn cục hay tự sắp xếp import nếu không được yêu cầu.
-- Token thiết kế (màu, font, thang chữ, khoảng cách, bo góc) dùng chung cho web và Android ở `src/styles/tokens.css`. Bản web còn dùng các biến cũ ở `src/style.css` cho đến khi làm lại giao diện.
+- Token thiết kế (màu, font, thang chữ, khoảng cách, bo góc) dùng chung cho web và Android ở `src/styles/tokens.css`. CSS web nằm ở `src/styles/web.css`, CSS Android ở `src/mobile/mobile.css`; cả hai chỉ có một giao diện, chọn Tự động/Sáng/Tối. Biểu tượng và màu danh mục dùng chung qua `src/components/Icon.vue` và `src/utils/category.js`.
 - Phong cách đích: tối giản, thoáng, màu đồng làm điểm nhấn (xem `docs/ui-upgrade-plan.md`); tránh thêm UI library nếu không được yêu cầu.
 - Người dùng chọn được 3 cỡ chữ: `font-size` phải dùng token `--fs-*` hoặc `rem`, không viết px. Nút và hàng chứa chữ dùng `min-height` thay vì `height`.
 - Khi thay đổi cách tải dữ liệu, cần cân nhắc ảnh hưởng đến số dư luỹ kế và phân trang.
