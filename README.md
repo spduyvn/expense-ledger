@@ -92,6 +92,34 @@ APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`.
 - **Chỉ trên máy này**: không cần tài khoản hay mạng, sao lưu và khôi phục bằng file trong Cài đặt.
 - **Đồng bộ với tài khoản**: dùng chung dữ liệu với web, ghi được khi mất mạng rồi gửi sau.
 
+### Bản phát hành (đã ký)
+
+Bản debug ở trên chỉ để thử. Bản dùng lâu dài được ký bằng khoá của riêng bạn.
+
+Tạo khoá một lần duy nhất (keytool sẽ hỏi mật khẩu):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\create-keystore.ps1
+```
+
+Khoá nằm ở `%USERPROFILE%\dmoney-keys\dmoney-release.jks`, ngoài thư mục dự án. Sao lưu file này cùng mật khẩu ở nơi khác: mất một trong hai thì không cập nhật được app đã cài.
+
+Build APK và AAB (script tự dùng Node 24 và hỏi mật khẩu khoá):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
+```
+
+Kết quả nằm trong `release/`: file `.apk` để cài trực tiếp, file `.aab` để đưa lên Google Play.
+
+Trước mỗi bản mới, tăng phiên bản (Android không cho cài bản có số thấp hơn đè lên):
+
+```powershell
+npm version patch --no-git-tag-version
+```
+
+**Chuyển từ bản debug sang bản phát hành:** hai bản ký khác khoá nên Android không cho cài đè, phải gỡ bản debug trước, và gỡ app là xoá dữ liệu trên máy. Chế độ chỉ trên máy: xuất file sao lưu rồi khôi phục sau khi cài. Chế độ đồng bộ: kiểm tra không còn thay đổi chờ gửi.
+
 ### Chuẩn bị Supabase cho chế độ đồng bộ
 
 Làm một lần:
