@@ -12,11 +12,12 @@ DMoney is a Vietnamese personal-finance ledger built with Vue 3, Vite, and Supab
 - `npm run dev` — start Vite at `http://localhost:3000`. `strictPort` is enabled, so the server exits instead of selecting another port; this URL must match the Supabase Magic Link redirect configuration.
 - `npm run build` — create/validate the production bundle (includes Vue SFC compilation and PWA generation).
 - `npm run preview` — serve the built bundle locally.
+- `npm run build:android` — build into `dist-android/` and sync it into the Capacitor project in `android/` (needs Node 24+). See `README.md` for the APK build.
 - `npm test` — run tests with Node's built-in test runner (`node --test`). No lint script is defined. Tests can be run individually with `node --test <test-file>`.
 
 ## Architecture
 
-`src/main.js` mounts the root `src/App.vue` and imports global/base and appearance styles. `App.vue` owns application state, authentication lifecycle, data loading, computed ledger/debt/report data, and mutation handlers. It composes focused page and modal components under `src/components/`; keep business state and coordination in the root unless a change clearly calls for extracting logic.
+`src/main.js` mounts the root `src/App.vue` and imports global/base and appearance styles. Business state and mutation handlers live in composables under `src/core/` (session, ledger data, entries, tags, debts, events, history, monthly report, preferences, notifications) so the web and Android UIs can share them. `App.vue` wires them together and keeps only web UI state (active view, modals, today pagination); it composes focused page and modal components under `src/components/`.
 
 `src/supabase.js` is the data-access boundary: it creates the Supabase client, wraps authentication, table CRUD, and debt RPC calls. The root loads entries, tags, debt data, and events after a session is available. Event entries are also loaded per event. Debt mutations use database RPCs so their related ledger/debt updates remain coordinated.
 
