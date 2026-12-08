@@ -160,7 +160,7 @@ const { session, authLoading, localAuthError } = sessionState
 const { toasts, dismissToast } = notifications
 const visibleToasts = computed(() => toasts.value.filter((toast) => toast.message))
 const currentView = computed(() => tabs.find((item) => item.key === tab.value).view)
-const { fmt, fmtTime, utcDateKey } = preferences
+const { fmt, fmtTime, calendarDateKey } = preferences
 </script>
 
 <template>
@@ -182,7 +182,7 @@ const { fmt, fmtTime, utcDateKey } = preferences
       <p class="amount-display" :class="detailEntry.amount < 0 ? 'neg' : 'pos'">{{ detailEntry.amount < 0 ? '' : '+' }}{{ fmt(detailEntry.amount) }}</p>
       <div class="card stack">
         <div class="line"><span class="muted">Ghi chú</span><span>{{ detailEntry.note || 'Không có ghi chú' }}</span></div>
-        <div class="line"><span class="muted">Thời gian</span><span>{{ fmtTime(detailEntry.created_at) }} · {{ utcDateKey(detailEntry.created_at).split('-').reverse().join('/') }}</span></div>
+        <div class="line"><span class="muted">Thời gian</span><span>{{ fmtTime(detailEntry.created_at) }} · {{ calendarDateKey(detailEntry.created_at).split('-').reverse().join('/') }}</span></div>
         <div class="line"><span class="muted">Nguồn tiền</span><span>{{ accountLabel(detailEntry.account_type) }}</span></div>
         <div v-if="detailEntry.tag" class="line"><span class="muted">Thẻ</span><span>{{ detailEntry.tag }}</span></div>
       </div>

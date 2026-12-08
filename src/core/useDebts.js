@@ -1,14 +1,13 @@
 import { computed } from 'vue'
-import { monthKey } from '../utils/date'
 import { addDebtIncrease, createDebtAccount, deleteDebtAccount, deleteDebtPlan, payDebt, saveDebtPlan, updateDebtAccount } from './repository'
 
 /** Số liệu và thao tác khoản nợ. onCreated chạy sau khi tạo khoản mới. */
 export function useDebts({ ledger, notifications, preferences, onCreated = () => {} }) {
   const { debtAccounts, debtEntries, debtPlans, load } = ledger
   const { error, notifyError } = notifications
-  const { dayResetTimeZone } = preferences
+  const { utcDateKey } = preferences
 
-  const currentDebtMonth = computed(() => `${monthKey(new Date(), dayResetTimeZone.value)}-01`)
+  const currentDebtMonth = computed(() => `${utcDateKey(new Date()).slice(0, 7)}-01`)
   const nextDebtMonth = computed(() => {
     const [year, month] = currentDebtMonth.value.slice(0, 7).split('-').map(Number)
     return `${month === 12 ? year + 1 : year}-${String(month === 12 ? 1 : month + 1).padStart(2, '0')}-01`

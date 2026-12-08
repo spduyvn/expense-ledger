@@ -2,12 +2,11 @@
 import { computed, ref } from 'vue'
 import { accountLabel, accountTypes } from '../../core/accounts'
 import { parseMoney, toMoneyInput } from '../../utils/money'
-import { monthKey } from '../../utils/date'
 import { useApp } from '../app'
 import Sheet from '../components/Sheet.vue'
 
 const { preferences, debtActions, notifications, confirm } = useApp()
-const { balancesHidden, moneyUnit, dayResetTimeZone, fmt } = preferences
+const { balancesHidden, moneyUnit, utcDateKey, fmt } = preferences
 const { debts, currentDebt, currentLent, debtSchedule, createDebt, increaseDebt, submitDebtPayment, editDebt, removeDebt, updateDebtPlan, removeDebtPlan } = debtActions
 const { pushToast } = notifications
 
@@ -23,7 +22,7 @@ const progress = (debt) => debt.monthPlanned ? Math.min(100, Math.round(debt.mon
 const isLent = (debt) => debt?.debt_type === 'lent'
 
 function openForm(type, extra = {}) {
-  const month = monthKey(new Date(), dayResetTimeZone.value)
+  const month = utcDateKey(new Date()).slice(0, 7)
   form.value = { type, name: '', amount: '', note: '', dueDate: '', account: 'bank', month, planAmount: '', plans: [], lent: false, ...extra }
 }
 const startPayment = (amount) => openForm('pay', { debtId: selected.value.id, amount: amount ? toMoneyInput(amount, moneyUnit.value) : '' })

@@ -7,13 +7,13 @@ import { localBackend, saveMode, syncBackend } from '../local'
 import { describeOperation, syncLabel } from '../logic'
 
 const { isLocalEnvironment, syncStatus, overlay, preferences, sessionState, notifications, confirm } = useApp()
-const { fmt, fmtTime, utcDateKey } = preferences
+const { fmt, fmtTime, calendarDateKey } = preferences
 const { pushToast } = notifications
 const busy = ref(false)
 
 const status = computed(() => syncStatus.value || syncBackend.status())
 const syncedLabel = computed(() => status.value.syncedAt
-  ? `Tải về lần cuối ${fmtTime(status.value.syncedAt)} · ${utcDateKey(status.value.syncedAt).split('-').reverse().join('/')}`
+  ? `Tải về lần cuối ${fmtTime(status.value.syncedAt)} · ${calendarDateKey(status.value.syncedAt).split('-').reverse().join('/')}`
   : 'Chưa tải được dữ liệu tài khoản.')
 
 const problem = computed(() => /fetch|network/i.test(status.value.message) ? 'Không kết nối được, sẽ thử lại khi có mạng.' : status.value.message)
@@ -49,7 +49,7 @@ async function switchToLocal() {
     const known = new Set([...data.entries, ...data.debtAccounts].map((row) => row.id))
     if ([...previous.entries, ...previous.debtAccounts].some((row) => !known.has(row.id))) {
       pushToast('Máy còn sổ cũ không có trên tài khoản, hãy lưu file sao lưu của nó trước.')
-      if (!await saveBackupFile(`dmoney-so-cu-${utcDateKey(new Date())}.json`, createBackup(previous))) return
+      if (!await saveBackupFile(`dmoney-so-cu-${calendarDateKey(new Date())}.json`, createBackup(previous))) return
     }
     await localBackend.replaceData(data)
     await syncBackend.signOut()
