@@ -227,7 +227,7 @@ const detailVisibleRange = computed(() => {
   <Login v-else-if="!session" />
   <div v-else class="app">
     <header class="app-bar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">D</span><span><h1>DMoney</h1><span class="muted">{{ currentDate }}<template v-if="isLocalEnvironment"> · bản thử</template></span></span></div>
+      <div class="brand"><img class="brand-mark" src="/icon-192.png" alt="" /><span><h1>DMoney</h1><span class="muted">{{ currentDate }}<template v-if="isLocalEnvironment"> · bản thử</template></span></span></div>
       <nav class="main-nav" aria-label="Khu vực ứng dụng">
         <button v-for="item in navItems" :key="item.key" type="button" :class="{ active: section === item.key }" :aria-current="section === item.key ? 'page' : undefined" @click="activeView = item.key"><Icon :name="item.icon" :size="20" />{{ item.label }}</button>
       </nav>
