@@ -4,7 +4,7 @@ import { addEntry, addEvent, deleteEvent } from './repository'
 
 export function useEvents({ ledger, notifications, preferences, confirm = (message) => window.confirm(message) }) {
   const { entries, events, load } = ledger
-  const { notifyError } = notifications
+  const { notifyError, notifySuccess } = notifications
   const { moneyUnit } = preferences
 
   const selectedEvent = ref(null)
@@ -27,6 +27,7 @@ export function useEvents({ ledger, notifications, preferences, confirm = (messa
       eventStart.value = ''
       eventEnd.value = ''
       eventNote.value = ''
+      notifySuccess('Đã tạo sự kiện')
     } catch (e) {
       notifyError('Không thể tạo sự kiện. Thử lại.')
     }
@@ -44,6 +45,7 @@ export function useEvents({ ledger, notifications, preferences, confirm = (messa
       eventAmount.value = ''
       eventEntryNote.value = ''
       eventDirection.value = -1
+      notifySuccess('Đã ghi giao dịch sự kiện')
     } catch (e) {
       notifyError('Không thể lưu giao dịch sự kiện. Thử lại.')
     }
@@ -56,6 +58,7 @@ export function useEvents({ ledger, notifications, preferences, confirm = (messa
       events.value = events.value.filter((item) => item.id !== event.id)
       if (selectedEvent.value?.id === event.id) selectedEvent.value = null
       await load()
+      notifySuccess('Đã xoá sự kiện')
     } catch (e) {
       notifyError('Không thể xoá sự kiện.')
     }

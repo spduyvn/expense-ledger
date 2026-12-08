@@ -13,6 +13,17 @@ export function dateKey(value = new Date(), timeZone = Intl.DateTimeFormat().res
   return `${parts.year}-${parts.month}-${parts.day}`
 }
 
+/**
+ * Ngày sổ: khoản ghi trước giờ reset vẫn tính cho ngày hôm trước.
+ * resetHour = 0 thì trùng với ngày lịch.
+ */
+export function ledgerDateKey(value = new Date(), timeZone, resetHour = 0) {
+  const key = dateKey(value, timeZone)
+  if (!resetHour) return key
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hourCycle: 'h23' }).format(new Date(value)))
+  return hour < resetHour ? addDays(key, -1) : key
+}
+
 export function isSameDay(a, b = new Date(), timeZone) {
   return dateKey(a, timeZone) === dateKey(b, timeZone)
 }

@@ -46,8 +46,8 @@ const { toasts, error, actionLoading, notifyError, dismissToast } = notification
 
 const preferences = usePreferences()
 const {
-  balancesHidden, appearance, dayResetTimeZone, moneyUnit, currentDate,
-  loadPreferences, toggleBalances, setAppearance, setDayResetTimeZone, setMoneyUnit,
+  balancesHidden, appearance, dayResetTimeZone, moneyUnit, textSize, currentDate,
+  loadPreferences, toggleBalances, setAppearance, setDayResetTimeZone, setMoneyUnit, setTextSize,
   fmt, isSameUtcDay, fmtTime
 } = preferences
 
@@ -446,6 +446,8 @@ const detailVisibleRange = computed(() => {
       @update:appearance="setAppearance"
           @update:day-reset-time-zone="setDayResetTimeZone"
           @update:money-unit="setMoneyUnit"
+      :text-size="textSize"
+      @update:text-size="setTextSize"
       @open-tag-manager="settingsOpen = false; openTagModal()"
       @sign-out="handleSignOut"
     />

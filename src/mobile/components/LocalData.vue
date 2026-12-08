@@ -8,7 +8,7 @@ import { switchingToSync } from '../switching'
 import SwitchToSync from './SwitchToSync.vue'
 
 const { preferences, ledger, notifications, confirm } = useApp()
-const { utcDateKey } = preferences
+const { calendarDateKey } = preferences
 const { pushToast } = notifications
 
 const LAST_BACKUP_KEY = 'dmoney-last-backup'
@@ -16,14 +16,14 @@ const lastBackup = ref(localStorage.getItem(LAST_BACKUP_KEY))
 const picker = ref(null)
 const busy = ref(false)
 const switching = ref(switchingToSync())
-const dateLabel = (value) => utcDateKey(value).split('-').reverse().join('/')
+const dateLabel = (value) => calendarDateKey(value).split('-').reverse().join('/')
 
 async function exportBackup() {
   busy.value = true
   try {
     const now = new Date().toISOString()
     const content = createBackup(await localBackend.exportData(), now)
-    if (!await saveBackupFile(`dmoney-${utcDateKey(now)}.json`, content)) return
+    if (!await saveBackupFile(`dmoney-${calendarDateKey(now)}.json`, content)) return
     localStorage.setItem(LAST_BACKUP_KEY, now)
     lastBackup.value = now
     pushToast('Đã xuất file sao lưu')

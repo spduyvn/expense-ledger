@@ -140,7 +140,7 @@ src/mobile/    # giao diện Android
 | 2 | Mockup và giao diện Android | Bạn duyệt mockup; đủ màn hình trên máy thật | đã code, chờ thử trên máy thật |
 | 3 | **Chế độ chỉ trên máy**: repository, IndexedDB, nợ cục bộ, sao lưu | Dùng đầy đủ không cần tài khoản. Có APK dùng cá nhân được | đã code, chờ thử trên máy thật |
 | 4 | **Chế độ đồng bộ**: đăng nhập, hàng đợi, RPC v2, đổi chế độ | Offline rồi có mạng, web thấy đúng, không trùng | đã code, chờ chạy SQL và thử trên máy thật |
-| 5 | APK release, ký, đánh phiên bản | Cài đè giữ nguyên dữ liệu | 1 ngày |
+| 5 | APK release, ký, đánh phiên bản | Cài đè giữ nguyên dữ liệu | đã có script, chờ tạo khoá và thử cài đè |
 | 6 | Google Play (khi cần) | Mục 10 | chưa ước lượng |
 
 Ước lượng giai đoạn 1–5: 17–22 ngày làm việc của một người.

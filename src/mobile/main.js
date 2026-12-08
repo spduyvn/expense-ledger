@@ -4,6 +4,7 @@ import { handleAuthLinks } from './auth'
 import { localBackend, readMode, syncBackend } from './local'
 import MobileApp from './MobileApp.vue'
 import ModeChoice from './screens/ModeChoice.vue'
+import '../styles/tokens.css'
 import './mobile.css'
 
 const mode = readMode()

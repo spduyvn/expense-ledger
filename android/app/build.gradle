@@ -7,14 +7,23 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Phiên bản lấy từ package.json: 1.2.3 -> versionName "1.2.3", versionCode 10203.
+// Android chỉ cho cài đè khi versionCode không giảm; mỗi phần sau dấu chấm tối đa 99.
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
+def versionParts = appVersion.tokenize('.')*.toInteger()
+def appVersionCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
+
+// Khoá ký và mật khẩu chỉ đi qua biến môi trường (xem scripts/build-release.ps1), không lưu trong dự án.
+def releaseKeystore = System.getenv('DMONEY_KEYSTORE')
+
 android {
     namespace = "com.spduyvn.dmoney"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.spduyvn.dmoney"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,10 +31,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (releaseKeystore) {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('DMONEY_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('DMONEY_KEY_ALIAS') ?: 'dmoney'
+                keyPassword System.getenv('DMONEY_KEY_PASSWORD') ?: System.getenv('DMONEY_KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Tắt rút gọn mã: app nhỏ, và bản phát hành giữ đúng hành vi của bản đã thử.
+            minifyEnabled false
+            if (releaseKeystore) signingConfig signingConfigs.release
         }
     }
 }

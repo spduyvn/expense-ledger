@@ -8,12 +8,17 @@ import Sheet from '../components/Sheet.vue'
 import EntryRow from '../components/EntryRow.vue'
 
 const { openEvents, syncStatus, tab, overlay, today, preferences, ledger, entryActions, debtActions, notifications } = useApp()
-const { balancesHidden, dayResetTimeZone, moneyUnit, toggleBalances, fmt } = preferences
+const { balancesHidden, dayResetTimeZone, moneyUnit, toggleBalances, fmt, utcDateKey, calendarDateKey } = preferences
 const { loading, entries, events, currentBalance, balancesByAccount, todayRows, dailyIncome, dailyExpense, load } = ledger
 const { currentMonthDebt, nextMonthDebt } = debtActions
 const { selectedAccountType, editingBalance, balanceInput, savingBalance, startBalanceEdit, saveBalance, cancelBalanceEdit } = entryActions
 
 const dateLabel = computed(() => new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: dayResetTimeZone.value }).format(today.value))
+// Trước giờ reset thì số "hôm nay" vẫn là của ngày sổ hôm trước: ghi rõ ngày đó.
+const dayName = computed(() => {
+  const key = utcDateKey(today.value)
+  return key === calendarDateKey(today.value) ? 'Hôm nay' : `Ngày ${key.slice(8)}/${key.slice(5, 7)}`
+})
 const money = (value) => balancesHidden.value ? '••••••' : fmt(value)
 const limit = ref(20)
 const syncText = computed(() => syncLabel(syncStatus.value))
@@ -36,7 +41,7 @@ function adjust(value) {
     <section class="hero">
       <div class="line"><span class="muted">Tổng số dư</span><button type="button" class="link-btn" style="color: #f2c46d" @click="toggleBalances">{{ balancesHidden ? 'Hiện' : 'Ẩn' }}</button></div>
       <p class="hero-total">{{ money(currentBalance) }}</p>
-      <div class="muted">Hôm nay thu <b style="color: #8ee0bd">+{{ fmt(dailyIncome) }}</b> · chi <b style="color: #ffb59a">−{{ fmt(dailyExpense) }}</b></div>
+      <div class="muted">{{ dayName }} thu <b style="color: #8ee0bd">+{{ fmt(dailyIncome) }}</b> · chi <b style="color: #ffb59a">−{{ fmt(dailyExpense) }}</b></div>
     </section>
 
     <div class="grid3">
@@ -52,7 +57,7 @@ function adjust(value) {
     </button>
 
     <section class="card">
-      <div class="line"><h2 style="font-size: 15px">Hôm nay</h2><button type="button" class="link-btn" @click="tab = 'entries'">Tất cả</button></div>
+      <div class="line"><h2 style="font-size: var(--fs-body)">Hôm nay</h2><button type="button" class="link-btn" @click="tab = 'entries'">Tất cả</button></div>
       <p v-if="loading && !entries.length" class="empty">Đang tải…</p>
       <p v-else-if="!todayRows.length" class="empty">Hôm nay chưa có giao dịch.</p>
       <EntryRow v-for="row in todayRows.slice(0, limit)" :key="row.id" :row="row" />

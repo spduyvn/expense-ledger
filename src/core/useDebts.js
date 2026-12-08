@@ -1,14 +1,13 @@
 import { computed } from 'vue'
-import { monthKey } from '../utils/date'
 import { addDebtIncrease, createDebtAccount, deleteDebtAccount, deleteDebtPlan, payDebt, saveDebtPlan, updateDebtAccount } from './repository'
 
 /** Số liệu và thao tác khoản nợ. onCreated chạy sau khi tạo khoản mới. */
 export function useDebts({ ledger, notifications, preferences, onCreated = () => {} }) {
   const { debtAccounts, debtEntries, debtPlans, load } = ledger
-  const { error, notifyError } = notifications
-  const { dayResetTimeZone } = preferences
+  const { error, notifyError, notifySuccess } = notifications
+  const { utcDateKey } = preferences
 
-  const currentDebtMonth = computed(() => `${monthKey(new Date(), dayResetTimeZone.value)}-01`)
+  const currentDebtMonth = computed(() => `${utcDateKey(new Date()).slice(0, 7)}-01`)
   const nextDebtMonth = computed(() => {
     const [year, month] = currentDebtMonth.value.slice(0, 7).split('-').map(Number)
     return `${month === 12 ? year + 1 : year}-${String(month === 12 ? 1 : month + 1).padStart(2, '0')}-01`
@@ -82,11 +81,12 @@ export function useDebts({ ledger, notifications, preferences, onCreated = () =>
   })
 
   // Mọi thao tác nợ đều tải lại sổ vì database ghi nhiều bảng cùng lúc.
-  async function runDebtAction(action, failureMessage, onSuccess) {
+  async function runDebtAction(action, successMessage, failureMessage, onSuccess) {
     error.value = ''
     try {
       await action()
       await load()
+      notifySuccess(successMessage)
       onSuccess?.()
       return true
     } catch (e) {
@@ -97,25 +97,25 @@ export function useDebts({ ledger, notifications, preferences, onCreated = () =>
 
   const createDebt = (payload) => runDebtAction(
     () => createDebtAccount(payload.name, payload.note, payload.amount, payload.plans, payload.debtType, payload.dueDate),
-    'Không thể tạo khoản nợ. Vui lòng thử lại.', onCreated)
+    'Đã tạo khoản nợ', 'Không thể tạo khoản nợ. Vui lòng thử lại.', onCreated)
   const increaseDebt = (payload) => runDebtAction(
     () => addDebtIncrease(payload.debtId, payload.amount, payload.note, payload.plans),
-    'Không thể ghi phát sinh nợ. Vui lòng thử lại.')
+    'Đã ghi phát sinh nợ', 'Không thể ghi phát sinh nợ. Vui lòng thử lại.')
   const submitDebtPayment = (payload) => runDebtAction(
     () => payDebt(payload.debtId, payload.amount, payload.accountType, payload.note),
-    'Không thể thanh toán nợ. Kiểm tra số dư nợ rồi thử lại.')
+    'Đã thanh toán nợ', 'Không thể thanh toán nợ. Kiểm tra số dư nợ rồi thử lại.')
   const editDebt = (payload) => runDebtAction(
     () => updateDebtAccount(payload.debtId, payload.name, payload.note),
-    'Không thể cập nhật khoản nợ. Vui lòng thử lại.')
+    'Đã cập nhật khoản nợ', 'Không thể cập nhật khoản nợ. Vui lòng thử lại.')
   const removeDebt = (payload) => runDebtAction(
     () => deleteDebtAccount(payload.debtId),
-    'Không thể xoá khoản nợ. Vui lòng thử lại.')
+    'Đã xoá khoản nợ', 'Không thể xoá khoản nợ. Vui lòng thử lại.')
   const updateDebtPlan = (payload) => runDebtAction(
     () => saveDebtPlan(payload.debtId, payload.month, payload.amount),
-    'Không thể lưu lịch trả. Vui lòng thử lại.')
+    'Đã lưu lịch trả', 'Không thể lưu lịch trả. Vui lòng thử lại.')
   const removeDebtPlan = (payload) => runDebtAction(
     () => deleteDebtPlan(payload.debtId, payload.month),
-    'Không thể xoá lịch trả. Vui lòng thử lại.')
+    'Đã xoá lịch trả', 'Không thể xoá lịch trả. Vui lòng thử lại.')
 
   return {
     debts, currentDebt, currentLent, currentMonthDebt, nextMonthDebt, debtSchedule,
