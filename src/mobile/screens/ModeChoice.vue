@@ -9,7 +9,7 @@ onMounted(() => {
 
 <template>
   <main class="welcome">
-    <div class="logo" aria-hidden="true">D</div>
+    <img class="logo" src="/icon-192.png" alt="" />
     <h1>Bạn muốn lưu sổ ở đâu?</h1>
     <button type="button" class="choice" @click="saveMode('local')">
       <b>Chỉ trên máy này</b>

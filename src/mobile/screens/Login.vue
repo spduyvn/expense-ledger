@@ -5,7 +5,7 @@ import { saveMode } from '../local'
 
 <template>
   <main class="welcome">
-    <div class="logo" aria-hidden="true">D</div>
+    <img class="logo" src="/icon-192.png" alt="" />
     <h1>Đăng nhập để đồng bộ</h1>
     <p class="muted">Dùng cùng email với bản web để thấy cùng dữ liệu.</p>
     <LoginForm />

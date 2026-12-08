@@ -39,7 +39,7 @@ input:not([type='checkbox']), select { min-width: 0; min-height: 46px; padding: 
 .brand { display: flex; align-items: center; gap: var(--space-3); min-width: 0; margin-right: auto; }
 .brand h1 { font-size: var(--fs-title); }
 .brand .muted { display: block; }
-.brand-mark { display: grid; flex: 0 0 auto; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--hero); color: #fff; font-weight: 700; font-size: var(--fs-title); }
+.brand-mark { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; }
 .main-nav { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
 .main-nav button { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
 .main-nav button.active { background: var(--accent-soft); color: var(--accent); }
