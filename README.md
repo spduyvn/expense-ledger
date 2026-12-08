@@ -62,3 +62,29 @@ update entries set entry_type = 'transaction' where entry_type is null;
 alter table entries alter column entry_type set default 'transaction';
 alter table entries alter column entry_type set not null;
 ```
+
+## Build APK Android
+
+App Android dùng Capacitor (mã ứng dụng `com.spduyvn.dmoney`), kế hoạch ở [docs/android-plan.md](docs/android-plan.md).
+
+Cần Node 24 trở lên, Android Studio 2026.1.4 trở lên và Android SDK. Chạy trong PowerShell (`nvm use` đổi bản Node mặc định; đổi lại bằng `nvm use 22`):
+
+```powershell
+nvm use 24
+```
+
+```powershell
+npm install
+```
+
+```powershell
+npm run build:android
+```
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"; .\android\gradlew.bat -p android assembleDebug
+```
+
+APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+`build:android` đọc thêm `.env.android` để APK không dùng đăng nhập ẩn danh. Hiện APK mới dừng ở màn hình đăng nhập: Magic Link chưa quay lại được app (làm ở giai đoạn 4), chế độ không cần đăng nhập làm ở giai đoạn 3.

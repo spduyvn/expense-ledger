@@ -2,7 +2,11 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  build: {
+    // Bản đóng gói cho APK nằm riêng để không lẫn với bản web.
+    outDir: mode === 'android' ? 'dist-android' : 'dist'
+  },
   server: {
     port: 3000,
     strictPort: true
@@ -10,6 +14,8 @@ export default defineConfig({
   plugins: [
     vue(),
     VitePWA({
+      // APK đã chứa sẵn giao diện; service worker chỉ làm giữ lại bản cũ sau khi cập nhật.
+      disable: mode === 'android',
       registerType: 'autoUpdate',
       manifest: {
         name: 'DMoney',
@@ -25,4 +31,4 @@ export default defineConfig({
       }
     })
   ]
-})
+}))

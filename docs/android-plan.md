@@ -136,7 +136,7 @@ src/mobile/    # giao diện Android
 | # | Nội dung | Xong khi | Ước lượng |
 |---|---|---|---|
 | 0 | Sửa 3 lỗi (đã xong); sao lưu database | Test và build pass | xong phần mã |
-| 1 | Tách nghiệp vụ khỏi `App.vue`; thêm Capacitor; chốt application ID | Web chạy như cũ, APK debug mở được | 2–3 ngày |
+| 1 | Tách nghiệp vụ khỏi `App.vue`; thêm Capacitor; chốt application ID | Web chạy như cũ, APK debug mở được | đã xong |
 | 2 | Mockup và giao diện Android | Bạn duyệt mockup; đủ màn hình trên máy thật | 5–7 ngày |
 | 3 | **Chế độ chỉ trên máy**: repository, IndexedDB, nợ cục bộ, sao lưu | Dùng đầy đủ không cần tài khoản. Có APK dùng cá nhân được | 4–5 ngày |
 | 4 | **Chế độ đồng bộ**: đăng nhập, hàng đợi, RPC v2, đổi chế độ | Offline rồi có mạng, web thấy đúng, không trùng | 5–6 ngày |
