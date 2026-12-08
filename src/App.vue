@@ -13,7 +13,7 @@ import EventsPage from './components/EventsPage.vue'
 import MonthlyReport from './components/MonthlyReport.vue'
 import ToastStack from './components/ToastStack.vue'
 import { addDays, dateKey, formatDate, isSameDay, browserTimeZone, monthKey, weekStartKey } from './utils/date'
-import { formatMoney, parseMoney, parseSignedMoney } from './utils/money'
+import { formatMoney, parseMoney, parseSignedMoney, toMoneyInput } from './utils/money'
 import { buildMonthlyReport } from './utils/report'
 import { calculateBalances, searchEntries } from './utils/ledger'
 import { fetchEntries, addEntry, deleteEntry, fetchTags, addTags, updateTag, deleteTag, fetchDebtData, createDebtAccount, addDebtIncrease, payDebt, updateDebtAccount, deleteDebtAccount, saveDebtPlan, deleteDebtPlan, fetchEvents, addEvent, deleteEvent, fetchEventEntries, signInAnonymously, signOut, getSession, onAuthStateChange } from './supabase'
@@ -614,7 +614,7 @@ function startBalanceEdit() {
     notifyError('Chọn nguồn tiền trước khi điều chỉnh số dư')
     return
   }
-  balanceInput.value = String(balancesByAccount.value[selectedAccountType.value])
+  balanceInput.value = toMoneyInput(balancesByAccount.value[selectedAccountType.value], moneyUnit.value)
   editingBalance.value = true
   error.value = ''
 }
@@ -1238,6 +1238,7 @@ const detailVisibleRange = computed(() => {
       :debts="debts"
       :balances-hidden="balancesHidden"
       :format-amount="fmt"
+      :money-unit="moneyUnit"
       :error="error"
       @close="closeDebtManager"
       @create="createDebt"
