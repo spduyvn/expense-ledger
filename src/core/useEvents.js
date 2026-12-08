@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { parseMoney } from '../utils/money'
 import { addEntry, addEvent, deleteEvent } from '../supabase'
 
-export function useEvents({ ledger, notifications, preferences }) {
+export function useEvents({ ledger, notifications, preferences, confirm = (message) => window.confirm(message) }) {
   const { entries, events, load } = ledger
   const { notifyError } = notifications
   const { moneyUnit } = preferences
@@ -50,7 +50,7 @@ export function useEvents({ ledger, notifications, preferences }) {
   }
 
   async function removeEvent(event) {
-    if (!window.confirm(`Xoá sự kiện “${event.name}” và các giao dịch bên trong?`)) return
+    if (!await confirm(`Xoá sự kiện “${event.name}” và các giao dịch bên trong?`)) return
     try {
       await deleteEvent(event.id)
       events.value = events.value.filter((item) => item.id !== event.id)

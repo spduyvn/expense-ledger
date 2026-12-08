@@ -5,7 +5,7 @@ function normalizeName(value) {
   return String(value ?? '').toLocaleLowerCase('vi-VN').trim()
 }
 
-export function useTags({ ledger, notifications, selectedTag }) {
+export function useTags({ ledger, notifications, selectedTag, confirm = (message) => window.confirm(message) }) {
   const { tags } = ledger
   const { error, notifyError } = notifications
 
@@ -82,7 +82,7 @@ export function useTags({ ledger, notifications, selectedTag }) {
   }
 
   async function removeTag(tag) {
-    if (!window.confirm(`Xoá thẻ “${tag.name}”? Các giao dịch đã ghi vẫn giữ nguyên tên thẻ.`)) return
+    if (!await confirm(`Xoá thẻ “${tag.name}”? Các giao dịch đã ghi vẫn giữ nguyên tên thẻ.`)) return
     error.value = ''
     try {
       await deleteTag(tag.id)

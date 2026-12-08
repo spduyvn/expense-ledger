@@ -17,7 +17,7 @@ DMoney is a Vietnamese personal-finance ledger built with Vue 3, Vite, and Supab
 
 ## Architecture
 
-`src/main.js` mounts the root `src/App.vue` and imports global/base and appearance styles. Business state and mutation handlers live in composables under `src/core/` (session, ledger data, entries, tags, debts, events, history, monthly report, preferences, notifications) so the web and Android UIs can share them. `App.vue` wires them together and keeps only web UI state (active view, modals, today pagination); it composes focused page and modal components under `src/components/`.
+`src/main.js` only imports `@app-entry`, an alias set in `vite.config.js`: `src/web-entry.js` (mounts the web `src/App.vue` with global/base and appearance styles) or, in `android` mode, `src/mobile/main.js` (the separate Android UI: `MobileApp.vue`, `screens/`, `components/`, `mobile.css`). Business state and mutation handlers live in composables under `src/core/` (session, ledger data, entries, tags, debts, events, history, monthly report, preferences, notifications) so the web and Android UIs can share them. Changes to a composable affect both UIs. `App.vue` wires them together and keeps only web UI state (active view, modals, today pagination); it composes focused page and modal components under `src/components/`.
 
 `src/supabase.js` is the data-access boundary: it creates the Supabase client, wraps authentication, table CRUD, and debt RPC calls. The root loads entries, tags, debt data, and events after a session is available. Event entries are also loaded per event. Debt mutations use database RPCs so their related ledger/debt updates remain coordinated.
 

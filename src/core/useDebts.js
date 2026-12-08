@@ -88,8 +88,10 @@ export function useDebts({ ledger, notifications, preferences, onCreated = () =>
       await action()
       await load()
       onSuccess?.()
+      return true
     } catch (e) {
       notifyError(failureMessage)
+      return false
     }
   }
 
