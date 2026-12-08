@@ -20,20 +20,9 @@ Phần Android được xem bằng `vite --mode android` trên trình duyệt (3
 
 Phong cách tối giản, thoáng (Minimalism / Swiss), giữ màu đồng làm điểm nhận diện.
 
-### Màu (dùng chung, có sáng và tối)
+### Màu
 
-| Token | Sáng | Tối |
-|---|---|---|
-| `--bg` | `#F7F6F2` | `#0F141A` |
-| `--card` | `#FFFFFF` | `#1A222B` |
-| `--ink` | `#1C1B1A` | `#EEF2F6` |
-| `--muted` | `#5C5952` | `#A9B5C1` |
-| `--line` | `#E7E4DC` | `#2C3742` |
-| `--accent` | `#8A6420` | `#F2C46D` |
-| `--green` (thu) | `#0F6B4F` | `#7ED9B3` |
-| `--red` (chi) | `#B4461F` | `#FFA585` |
-
-Phải đo lại tương phản (tối thiểu 4.5:1 cho chữ) khi triển khai.
+Giá trị hiện dùng nằm trong `src/styles/tokens.css` (nền kem ấm, tối ấm, điểm nhấn màu đồng, thẻ số dư chuyển sắc). Chữ phải đạt tương phản tối thiểu 4.5:1.
 
 ### Chữ
 
@@ -65,6 +54,8 @@ Phải đo lại tương phản (tối thiểu 4.5:1 cho chữ) khi triển khai
 ## 4. Các giai đoạn
 
 Mỗi giai đoạn là một hoặc vài commit riêng, chạy `npm run build` và `npm test` trước khi commit.
+
+Trạng thái ngày 08/12/2026: giai đoạn 1–4 đã làm; giai đoạn 5 mới kiểm trên trình duyệt, chưa thử trên máy thật.
 
 ### Giai đoạn 1 — Nền tảng
 

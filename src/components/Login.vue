@@ -60,105 +60,15 @@ async function submit() {
 </template>
 
 <style scoped>
-.login-page {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px 16px;
-  background: var(--paper);
-}
-
-.login-card {
-  width: min(100%, 400px);
-  padding: 32px 28px;
-  background: var(--paper-card);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(43, 42, 40, 0.06), 0 12px 32px rgba(43, 42, 40, 0.12);
-}
-
-.eyebrow {
-  margin: 0 0 3px;
-  color: var(--ink-faint);
-  font-family: var(--font-ui);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-h1 {
-  margin: 0 0 26px;
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 2rem;
-  font-weight: 600;
-}
-
-label {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--ink-faint);
-  font-family: var(--font-ui);
-  font-size: var(--fs-caption);
-}
-
-input {
-  width: 100%;
-  padding: 11px 12px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 4px;
-  outline: none;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: var(--fs-input);
-}
-
-input:focus {
-  border-color: var(--brass);
-}
-
-button {
-  width: 100%;
-  margin-top: 16px;
-  padding: 11px 14px;
-  border: 1px solid var(--brass);
-  border-radius: 4px;
-  background: var(--brass);
-  color: var(--paper-card);
-  cursor: pointer;
-  font-family: var(--font-ui);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-button:disabled,
-input:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-
-.error-message {
-  margin: 8px 0 0;
-  color: var(--red);
-  font-family: var(--font-ui);
-  font-size: var(--fs-caption);
-}
-
-.sent-message {
-  margin: 0 0 8px;
-  color: var(--green);
-  font-family: var(--font-ui);
-  font-size: 1.3125rem;
-  line-height: 1.3;
-}
-
-.sent-hint {
-  margin: 0;
-  color: var(--ink-faint);
-  font-family: var(--font-ui);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
+.login-page { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-5) var(--space-4); }
+.login-card { width: min(100%, 400px); padding: var(--space-6) var(--space-5); border-radius: var(--radius-card); background: var(--card); box-shadow: var(--shadow); }
+h1 { margin: 0 0 var(--space-5); font-size: 2rem; }
+.eyebrow { margin: 0; color: var(--accent); font-size: var(--fs-caption); font-weight: 600; }
+label { display: block; margin-bottom: var(--space-2); color: var(--muted); font-size: var(--fs-caption); }
+input { width: 100%; }
+button { width: 100%; min-height: 48px; margin-top: var(--space-4); border: 0; border-radius: var(--radius-control); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+button:disabled, input:disabled { cursor: not-allowed; opacity: 0.65; }
+.error-message { margin: var(--space-2) 0 0; color: var(--red); font-size: var(--fs-caption); }
+.sent-message { margin: 0 0 var(--space-2); color: var(--green); font-size: var(--fs-title); }
+.sent-hint { margin: 0; color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 </style>

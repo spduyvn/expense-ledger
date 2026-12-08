@@ -5,14 +5,21 @@
 @import '@fontsource/be-vietnam-pro/700.css';
 
 :root {
-  --bg: #f7f6f2;
+  --bg: #f6f4ef;
   --card: #ffffff;
+  --soft: #f1eee6;
   --ink: #1c1b1a;
-  --muted: #5c5952;
-  --line: #e7e4dc;
+  --muted: #66625a;
+  --line: #ebe7de;
+  --field: #d6d1c5;
   --accent: #8a6420;
+  --accent-soft: #f6ead0;
+  --on-accent: #ffffff;
   --green: #0f6b4f;
   --red: #b4461f;
+  --hero: linear-gradient(140deg, #211c14 0%, #3d2f16 55%, #75561c 100%);
+  --on-hero-muted: #dccfb4;
+  --shadow: 0 1px 2px rgba(40, 32, 16, 0.05), 0 8px 24px rgba(40, 32, 16, 0.06);
 
   --font-ui: 'Be Vietnam Pro', Roboto, system-ui, sans-serif;
 
@@ -22,6 +29,9 @@
   --fs-sm: 0.9375rem;
   --fs-body: 1rem;
   --fs-input: max(1rem, 16px); /* dưới 16px trình duyệt di động tự phóng to khi chạm */
+  --fs-title: 1.125rem;
+  --fs-page: 1.5rem;
+  --fs-display: 2.5rem;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -29,19 +39,28 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --radius-control: 12px;
-  --radius-card: 20px;
+  --radius-control: 14px;
+  --radius-card: 22px;
+  color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: #0f141a;
-  --card: #1a222b;
-  --ink: #eef2f6;
-  --muted: #a9b5c1;
-  --line: #2c3742;
-  --accent: #f2c46d;
-  --green: #7ed9b3;
-  --red: #ffa585;
+  --bg: #0d1219;
+  --card: #161e29;
+  --soft: #202a38;
+  --ink: #eef3f9;
+  --muted: #9fadbf;
+  --line: #273243;
+  --field: #3d4b61;
+  --accent: #6cb0ff;
+  --accent-soft: #16304f;
+  --on-accent: #06182e;
+  --green: #5fd6a4;
+  --red: #ff9a8b;
+  --hero: linear-gradient(140deg, #14243d 0%, #1b3a66 55%, #24528c 100%);
+  --on-hero-muted: #bcd3f0;
+  --shadow: none;
+  color-scheme: dark;
 }
 
 /* Ba cỡ chữ: 15px, 16px (mặc định), 18px khi trình duyệt để cỡ gốc 16px. */

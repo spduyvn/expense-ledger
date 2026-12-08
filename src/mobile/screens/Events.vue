@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { accountTypes } from '../../core/accounts'
 import { useApp, useBackHandler } from '../app'
-import Icon from '../components/Icon.vue'
+import Icon from '../../components/Icon.vue'
 import Sheet from '../components/Sheet.vue'
 
 const { closeEvents: close, preferences, ledger, eventActions } = useApp()

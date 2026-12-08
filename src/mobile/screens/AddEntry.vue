@@ -2,9 +2,10 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { accountTypes } from '../../core/accounts'
 import { parseMoney } from '../../utils/money'
+import { accountIcons, categoryStyle } from '../../utils/category'
 import { useApp, useBackHandler } from '../app'
 import { displayAmount, pressKey } from '../logic'
-import Icon from '../components/Icon.vue'
+import Icon from '../../components/Icon.vue'
 
 const { overlay, preferences, ledger, entryActions, notifications } = useApp()
 const { moneyUnit } = preferences
@@ -53,23 +54,23 @@ onUnmounted(() => {
 
 <template>
   <div class="overlay" role="dialog" aria-modal="true" aria-label="Ghi giao dịch">
-    <header class="topbar"><h1>Ghi giao dịch</h1><button type="button" class="icon-btn" aria-label="Đóng" @click="close"><Icon name="close" /></button></header>
-    <main class="screen">
-      <div class="chips"><button v-for="kind in kinds" :key="kind.label" type="button" class="chip" :class="{ on: kindOn(kind) }" :aria-pressed="kindOn(kind)" @click="pickKind(kind)">{{ kind.label }}</button></div>
+    <header class="topbar"><h1>Ghi giao dịch</h1><button type="button" class="icon-btn filled" aria-label="Đóng" @click="close"><Icon name="close" /></button></header>
+    <main class="screen add-screen">
+      <div class="segmented" role="group" aria-label="Loại giao dịch"><button v-for="kind in kinds" :key="kind.label" type="button" :class="{ on: kindOn(kind) }" :aria-pressed="kindOn(kind)" @click="pickKind(kind)">{{ kind.label }}</button></div>
       <p class="amount-display" :class="color" aria-live="polite">{{ sign }}{{ displayAmount(input, moneyUnit) }}</p>
       <p v-if="transferMode" class="muted">Từ</p>
-      <div class="chips" role="group" aria-label="Nguồn tiền"><button v-for="account in accountTypes" :key="account.value" type="button" class="chip" :class="{ on: selectedAccountType === account.value }" :aria-pressed="selectedAccountType === account.value" @click="selectedAccountType = account.value">{{ account.label }}</button></div>
+      <div class="segmented accounts-pick" role="group" aria-label="Nguồn tiền"><button v-for="account in accountTypes" :key="account.value" type="button" :class="{ on: selectedAccountType === account.value }" :aria-pressed="selectedAccountType === account.value" @click="selectedAccountType = account.value"><Icon :name="accountIcons[account.value]" :size="18" />{{ account.label }}</button></div>
       <template v-if="transferMode">
         <p class="muted">Đến</p>
-        <div class="chips" role="group" aria-label="Tài khoản nhận"><button v-for="account in accountTypes" :key="account.value" type="button" class="chip" :class="{ on: transferAccountType === account.value }" :aria-pressed="transferAccountType === account.value" @click="transferAccountType = account.value">{{ account.label }}</button></div>
+        <div class="segmented accounts-pick" role="group" aria-label="Tài khoản nhận"><button v-for="account in accountTypes" :key="account.value" type="button" :class="{ on: transferAccountType === account.value }" :aria-pressed="transferAccountType === account.value" @click="transferAccountType = account.value"><Icon :name="accountIcons[account.value]" :size="18" />{{ account.label }}</button></div>
       </template>
-      <div v-else class="chips" role="group" aria-label="Thẻ"><button v-for="tag in tags" :key="tag.id" type="button" class="chip" :class="{ on: selectedTag === tag.name }" :aria-pressed="selectedTag === tag.name" @click="selectedTag = selectedTag === tag.name ? null : tag.name">{{ tag.name }}</button></div>
-      <label class="field">Ghi chú<input v-model="note" class="input" type="text" placeholder="Tuỳ chọn" enterkeyhint="done" @focus="typingNote = true" @blur="typingNote = false" @keydown.enter.prevent="$event.target.blur()"></label>
+      <div v-else class="chips scroll" role="group" aria-label="Thẻ"><button v-for="tag in tags" :key="tag.id" type="button" class="chip" :class="{ on: selectedTag === tag.name }" :aria-pressed="selectedTag === tag.name" @click="selectedTag = selectedTag === tag.name ? null : tag.name"><span :style="{ color: categoryStyle(tag.name).color, display: 'flex' }"><Icon :name="categoryStyle(tag.name).icon" :size="18" /></span>{{ tag.name }}</button></div>
+      <input v-model="note" class="input" type="text" aria-label="Ghi chú" placeholder="Ghi chú (tuỳ chọn)" enterkeyhint="done" @focus="typingNote = true" @blur="typingNote = false" @keydown.enter.prevent="$event.target.blur()">
       <label v-if="!transferMode" class="switch">Tính vào thu chi ngày<input v-model="countsTowardDaily" type="checkbox"></label>
     </main>
     <div class="add-footer">
       <div v-show="!typingNote" class="keypad">
-        <button v-for="key in keys" :key="key" type="button" :aria-label="key === 'back' ? 'Xoá một số' : key" @click="press(key)">{{ key === 'back' ? '⌫' : key }}</button>
+        <button v-for="key in keys" :key="key" type="button" :aria-label="key === 'back' ? 'Xoá một số' : key" @click="press(key)"><Icon v-if="key === 'back'" name="backspace" /><template v-else>{{ key }}</template></button>
       </div>
       <button type="button" class="btn primary block" :disabled="!ready || actionLoading.entry" @click="save">{{ actionLoading.entry ? 'Đang lưu…' : transferMode ? 'Chuyển tiền' : 'Ghi sổ' }}</button>
     </div>
