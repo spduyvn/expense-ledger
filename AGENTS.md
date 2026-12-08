@@ -78,8 +78,9 @@ RLS hiện cho phép anon đọc/ghi toàn bộ, phù hợp ứng dụng cá nh�
 - Toàn bộ file nguồn là **UTF-8**. Giữ nguyên tiếng Việt có dấu; không gây mojibake.
 - Không chỉnh sửa `dist/`, `node_modules/`, `package-lock.json` trừ khi yêu cầu liên quan trực tiếp.
 - Không chạy formatter toàn cục hay tự sắp xếp import nếu không được yêu cầu.
-- Giao diện sử dụng CSS scoped trong `App.vue`, màu lấy từ CSS variables ở `src/style.css`.
-- Giữ phong cách sổ tay hiện tại: nền giấy, màu mực, màu đồng; tránh thêm UI library nếu không được yêu cầu.
+- Token thiết kế (màu, font, thang chữ, khoảng cách, bo góc) dùng chung cho web và Android ở `src/styles/tokens.css`. Bản web còn dùng các biến cũ ở `src/style.css` cho đến khi làm lại giao diện.
+- Phong cách đích: tối giản, thoáng, màu đồng làm điểm nhấn (xem `docs/ui-upgrade-plan.md`); tránh thêm UI library nếu không được yêu cầu.
+- Người dùng chọn được 3 cỡ chữ: `font-size` phải dùng token `--fs-*` hoặc `rem`, không viết px. Nút và hàng chứa chữ dùng `min-height` thay vì `height`.
 - Khi thay đổi cách tải dữ liệu, cần cân nhắc ảnh hưởng đến số dư luỹ kế và phân trang.
 
 ## Quy ước commit

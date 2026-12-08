@@ -1,0 +1,49 @@
+/* Token thiết kế dùng chung cho web và Android. */
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+
+:root {
+  --bg: #f7f6f2;
+  --card: #ffffff;
+  --ink: #1c1b1a;
+  --muted: #5c5952;
+  --line: #e7e4dc;
+  --accent: #8a6420;
+  --green: #0f6b4f;
+  --red: #b4461f;
+
+  --font-ui: 'Be Vietnam Pro', Roboto, system-ui, sans-serif;
+
+  /* Thang chữ theo rem để đổi theo cỡ chữ người dùng chọn. */
+  --fs-micro: max(0.6875rem, 11px); /* chỉ cho chỗ rất chật: lịch, nhãn biểu đồ */
+  --fs-caption: max(0.8125rem, 12px);
+  --fs-sm: 0.9375rem;
+  --fs-body: 1rem;
+  --fs-input: max(1rem, 16px); /* dưới 16px trình duyệt di động tự phóng to khi chạm */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f141a;
+  --card: #1a222b;
+  --ink: #eef2f6;
+  --muted: #a9b5c1;
+  --line: #2c3742;
+  --accent: #f2c46d;
+  --green: #7ed9b3;
+  --red: #ffa585;
+}
+
+/* Ba cỡ chữ: 15px, 16px (mặc định), 18px khi trình duyệt để cỡ gốc 16px. */
+:root[data-text-size='sm'] { font-size: 93.75%; }
+:root[data-text-size='lg'] { font-size: 112.5%; }

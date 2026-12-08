@@ -2,6 +2,8 @@ import { computed, ref } from 'vue'
 import { browserTimeZone, dateKey, formatDate, ledgerDateKey } from '../utils/date'
 import { formatMoney } from '../utils/money'
 
+export const textSizes = [{ value: 'sm', label: 'Nhỏ' }, { value: 'md', label: 'Vừa' }, { value: 'lg', label: 'Lớn' }]
+
 /** Lựa chọn hiển thị lưu trên thiết bị, cùng các hàm định dạng phụ thuộc vào chúng. */
 export function usePreferences() {
   const balancesHidden = ref(false)
@@ -11,6 +13,12 @@ export function usePreferences() {
   const followsSystemTimeZone = ref(true)
   const dayResetHour = ref(0)
   const moneyUnit = ref('k')
+  const textSize = ref('md')
+
+  // tokens.css đổi cỡ chữ gốc theo thuộc tính này, nên mọi đơn vị rem co giãn theo.
+  function applyTextSize() {
+    if (typeof document !== 'undefined') document.documentElement.dataset.textSize = textSize.value
+  }
 
   function loadPreferences() {
     try {
@@ -26,9 +34,12 @@ export function usePreferences() {
       if (Number.isInteger(savedResetHour) && savedResetHour >= 0 && savedResetHour <= 12) dayResetHour.value = savedResetHour
       const savedMoneyUnit = localStorage.getItem('dmoney-money-unit')
       if (savedMoneyUnit === 'k' || savedMoneyUnit === 'vnd') moneyUnit.value = savedMoneyUnit
+      const savedTextSize = localStorage.getItem('dmoney-text-size')
+      if (textSizes.some((size) => size.value === savedTextSize)) textSize.value = savedTextSize
     } catch (e) {
       // Giữ trạng thái mặc định nếu trình duyệt chặn localStorage.
     }
+    applyTextSize()
   }
 
   function savePreference(key, value) {
@@ -66,6 +77,12 @@ export function usePreferences() {
     savePreference('dmoney-money-unit', value)
   }
 
+  function setTextSize(value) {
+    textSize.value = value
+    applyTextSize()
+    savePreference('dmoney-text-size', value)
+  }
+
   const currentDate = computed(() => new Intl.DateTimeFormat('vi-VN', {
     weekday: 'long',
     day: '2-digit',
@@ -101,8 +118,8 @@ export function usePreferences() {
   }
 
   return {
-    balancesHidden, appearance, dayResetTimeZone, followsSystemTimeZone, dayResetHour, moneyUnit, currentDate,
-    loadPreferences, toggleBalances, setAppearance, setDayResetTimeZone, setDayResetHour, setMoneyUnit,
+    balancesHidden, appearance, dayResetTimeZone, followsSystemTimeZone, dayResetHour, moneyUnit, textSize, currentDate,
+    loadPreferences, toggleBalances, setAppearance, setDayResetTimeZone, setDayResetHour, setMoneyUnit, setTextSize,
     fmt, utcDateKey, calendarDateKey, isSameUtcDay, fmtTime
   }
 }

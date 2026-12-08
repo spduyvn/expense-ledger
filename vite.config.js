@@ -23,6 +23,8 @@ export default defineConfig(({ mode }) => ({
       // APK đã chứa sẵn giao diện; service worker chỉ làm giữ lại bản cũ sau khi cập nhật.
       disable: mode === 'android',
       registerType: 'autoUpdate',
+      // Font đóng gói sẵn cũng phải có trong cache để dùng được khi mất mạng.
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
       manifest: {
         name: 'DMoney',
         short_name: 'DMoney',

@@ -35,4 +35,4 @@ The ledger table is `entries`; money is represented as signed amounts, and `entr
 
 ## Existing repository guidance
 
-`AGENTS.md` contains the detailed Vietnamese UI behavior, styling, encoding, migration, commit, and push/PR requirements. Follow it alongside this file. In particular, preserve the existing notebook/ledger visual style, avoid unrelated restructuring or generated-file changes, and run `npm run build` after source changes. `README.md` documents Supabase setup and deployment. No Cursor or Copilot instruction files were found.
+`AGENTS.md` contains the detailed Vietnamese UI behavior, styling, encoding, migration, commit, and push/PR requirements. Follow it alongside this file. In particular, follow the design tokens in `src/styles/tokens.css` (never px font sizes, so the three text sizes keep working; target style is in `docs/ui-upgrade-plan.md`), avoid unrelated restructuring or generated-file changes, and run `npm run build` after source changes. `README.md` documents Supabase setup and deployment. No Cursor or Copilot instruction files were found.

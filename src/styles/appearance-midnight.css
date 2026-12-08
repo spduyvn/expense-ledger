@@ -20,7 +20,7 @@
 .appearance-midnight .sheet { padding: 28px; }
 .appearance-midnight .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; }
 .appearance-midnight .head-text { min-width: 170px; }
-.appearance-midnight .head h1 { color: #f8fdff; font-family: var(--font-ui); font-size: 34px; letter-spacing: -.07em; }
+.appearance-midnight .head h1 { color: #f8fdff; font-family: var(--font-ui); font-size: 2.125rem; letter-spacing: -.07em; }
 .appearance-midnight .eyebrow { color: #67e8f9; font-family: var(--font-ui); }
 .appearance-midnight .settings-btn { border-color: #314967; background: #14243b; color: #d5f7ff; font-family: var(--font-ui); }
 .appearance-midnight .balance-controls { display: grid; flex: 1; grid-template-columns: minmax(320px, 1.8fr) minmax(200px, 1fr); gap: 12px; }
@@ -70,15 +70,15 @@
   .appearance-midnight .sheet { padding: 18px 16px 32px 20px; }
   .appearance-midnight .head { display: block; }
   .appearance-midnight .head-text { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-  .appearance-midnight .head h1 { font-size: 28px; }
+  .appearance-midnight .head h1 { font-size: 1.75rem; }
   .appearance-midnight .balance-controls { display: flex; flex-direction: column; gap: 10px; }
   .appearance-midnight .balance-stamps { width: calc(100% - 4px); min-width: 0; border-radius: 10px; }
   .appearance-midnight .balance-total { padding: 14px; }
-  .appearance-midnight .balance-total-amount { font-size: 28px; }
+  .appearance-midnight .balance-total-amount { font-size: 1.75rem; }
   .appearance-midnight .balance-source-stamps { display: grid; grid-template-columns: repeat(3, 1fr); padding: 5px; }
   .appearance-midnight .balance-source { grid-template-columns: 1fr; justify-items: center; gap: 3px; min-height: 56px; text-align: center; }
   .appearance-midnight .balance-source-icon { display: none; }
-  .appearance-midnight .balance-source-amount { min-width: 0; font-size: 10px; }
+  .appearance-midnight .balance-source-amount { min-width: 0; font-size: var(--fs-micro); }
   .appearance-midnight .debt-card { width: calc(100% - 4px); min-width: 0; display: grid; grid-template-columns: 1fr 1fr; margin-top: 0; border-radius: 10px; }
   .appearance-midnight .debt-summary { padding: 10px; }
   .appearance-midnight .debt-total-button + .debt-total-button { margin: 0; border-left: 1px solid #314967; }
@@ -94,26 +94,26 @@
   .appearance-midnight .row { grid-template-columns: minmax(0, 1fr) auto; padding: 13px 5px; }
   .appearance-midnight .transaction-icon { display: none; }
   .appearance-midnight .row-time { display: none; }
-  .appearance-midnight .row-amount { min-width: 84px; font-size: 13px; }
+  .appearance-midnight .row-amount { min-width: 84px; font-size: var(--fs-sm); }
 }
 
 @media (max-width: 430px) {
   .appearance-midnight .sheet { padding-right: 12px; padding-left: 16px; }
   .appearance-midnight .head-text { min-width: 0; }
-  .appearance-midnight .head h1 { font-size: 26px; }
-  .appearance-midnight .eyebrow { max-width: 155px; font-size: 10px; letter-spacing: .1em; }
+  .appearance-midnight .head h1 { font-size: 1.625rem; }
+  .appearance-midnight .eyebrow { max-width: 155px; font-size: var(--fs-micro); letter-spacing: .1em; }
   .appearance-midnight .settings-btn { flex-shrink: 0; padding: 5px 9px; }
-  .appearance-midnight .balance-total-amount { min-width: 0; font-size: clamp(23px, 8vw, 29px); overflow-wrap: anywhere; }
-  .appearance-midnight .balance-source-label { max-width: 100%; font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .appearance-midnight .balance-source-amount { max-width: 100%; overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+  .appearance-midnight .balance-total-amount { min-width: 0; font-size: clamp(1.4375rem, 8vw, 1.8125rem); overflow-wrap: anywhere; }
+  .appearance-midnight .balance-source-label { max-width: 100%; font-size: var(--fs-micro); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .appearance-midnight .balance-source-amount { max-width: 100%; overflow: hidden; font-size: var(--fs-micro); text-overflow: ellipsis; white-space: nowrap; }
   .appearance-midnight .debt-summary { min-width: 0; padding: 10px 8px; }
   .appearance-midnight .debt-summary span { overflow-wrap: anywhere; }
-  .appearance-midnight .debt-summary strong { min-width: 0; font-size: 14px; }
+  .appearance-midnight .debt-summary strong { min-width: 0; font-size: var(--fs-sm); }
   .appearance-midnight .debt-add-btn { margin-right: 8px; margin-left: 8px; }
   .appearance-midnight .amount-row .amount-input, .appearance-midnight .note-daily-row .note-input { min-width: 0; }
   .appearance-midnight .entry-direction button { padding-right: 7px; padding-left: 7px; }
   .appearance-midnight .daily-toggle { min-width: 0; }
-  .appearance-midnight .daily-toggle-text { font-size: 10px; }
+  .appearance-midnight .daily-toggle-text { font-size: var(--fs-micro); }
   .appearance-midnight .row-note { min-width: 0; }
-  .appearance-midnight .row-amount { min-width: 74px; font-size: 12px; }
+  .appearance-midnight .row-amount { min-width: 74px; font-size: var(--fs-caption); }
 }

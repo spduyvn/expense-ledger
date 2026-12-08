@@ -57,7 +57,7 @@ function adjust(value) {
     </button>
 
     <section class="card">
-      <div class="line"><h2 style="font-size: 15px">Hôm nay</h2><button type="button" class="link-btn" @click="tab = 'entries'">Tất cả</button></div>
+      <div class="line"><h2 style="font-size: var(--fs-body)">Hôm nay</h2><button type="button" class="link-btn" @click="tab = 'entries'">Tất cả</button></div>
       <p v-if="loading && !entries.length" class="empty">Đang tải…</p>
       <p v-else-if="!todayRows.length" class="empty">Hôm nay chưa có giao dịch.</p>
       <EntryRow v-for="row in todayRows.slice(0, limit)" :key="row.id" :row="row" />
