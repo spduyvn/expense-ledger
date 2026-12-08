@@ -6,11 +6,16 @@ export function useNotifications() {
   const actionLoading = ref({})
   let toastId = 0
 
+  // Thông báo trùng thay cho bản cũ (đếm giờ lại), và chỉ giữ 3 cái mới nhất để không che màn hình.
   function pushToast(message, type = 'error') {
+    if (!message) return
     const id = ++toastId
-    toasts.value.push({ id, message, type })
-    setTimeout(() => dismissToast(id), 4500)
+    const others = toasts.value.filter((toast) => toast.message !== message || toast.type !== type)
+    toasts.value = [...others, { id, message, type }].slice(-3)
+    setTimeout(() => dismissToast(id), type === 'error' ? 4500 : 2500)
   }
+
+  const notifySuccess = (message) => pushToast(message, 'success')
 
   function notifyError(message) {
     error.value = ''
@@ -25,5 +30,5 @@ export function useNotifications() {
     actionLoading.value = { ...actionLoading.value, [key]: value }
   }
 
-  return { toasts, error, actionLoading, pushToast, notifyError, dismissToast, setActionLoading }
+  return { toasts, error, actionLoading, pushToast, notifySuccess, notifyError, dismissToast, setActionLoading }
 }

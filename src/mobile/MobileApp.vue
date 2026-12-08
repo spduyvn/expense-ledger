@@ -18,6 +18,7 @@ import { readMode, syncBackend } from './local'
 import { switchingToSync } from './switching'
 import Icon from './components/Icon.vue'
 import Sheet from './components/Sheet.vue'
+import ToastStack from '../components/ToastStack.vue'
 import Overview from './screens/Overview.vue'
 import Entries from './screens/Entries.vue'
 import Debts from './screens/Debts.vue'
@@ -158,7 +159,6 @@ provide(appKey, {
 
 const { session, authLoading, localAuthError } = sessionState
 const { toasts, dismissToast } = notifications
-const visibleToasts = computed(() => toasts.value.filter((toast) => toast.message))
 const currentView = computed(() => tabs.find((item) => item.key === tab.value).view)
 const { fmt, fmtTime, calendarDateKey } = preferences
 </script>
@@ -198,7 +198,5 @@ const { fmt, fmtTime, calendarDateKey } = preferences
     </div>
   </Sheet>
 
-  <div class="toasts" aria-live="polite">
-    <button v-for="toast in visibleToasts" :key="toast.id" type="button" class="toast" @click="dismissToast(toast.id)">{{ toast.message }}</button>
-  </div>
+  <ToastStack :toasts="toasts" @dismiss="dismissToast" />
 </template>

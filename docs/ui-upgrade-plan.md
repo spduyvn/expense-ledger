@@ -79,7 +79,7 @@ Mỗi giai đoạn là một hoặc vài commit riêng, chạy `npm run build` v
 ### Giai đoạn 3 — Màn hình Android
 
 - **Ghi giao dịch:** thẻ và nguồn tiền thành hàng cuộn ngang; vùng nhập cuộn được, bàn phím số và nút Ghi sổ neo đáy; thu bàn phím số khi đang gõ ghi chú.
-- **Toast:** gộp thông báo trùng, tự ẩn, đặt phía trên nút hành động.
+- **Toast (đã làm):** popup ở đầu màn hình dùng chung web và Android, gộp thông báo trùng, tự ẩn, có thông báo thành công.
 - **Tổng quan:** số dư và 3 nguồn tiền gộp một khối; nợ thành một dòng gọn; "Hôm nay" là phần chính; Sự kiện thành một mục rõ ràng; trạng thái trống có hướng dẫn.
 - **Giao dịch, Nợ, Báo cáo, Cài đặt:** áp token mới, gom Cài đặt theo nhóm, biểu đồ có nhãn giá trị.
 - Bỏ style inline, thay bằng class.
