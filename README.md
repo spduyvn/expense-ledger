@@ -62,3 +62,41 @@ update entries set entry_type = 'transaction' where entry_type is null;
 alter table entries alter column entry_type set default 'transaction';
 alter table entries alter column entry_type set not null;
 ```
+
+## Build APK Android
+
+App Android dùng Capacitor (mã ứng dụng `com.spduyvn.dmoney`), kế hoạch ở [docs/android-plan.md](docs/android-plan.md).
+
+Cần Node 24 trở lên, Android Studio 2026.1.4 trở lên và Android SDK. Chạy trong PowerShell (`nvm use` đổi bản Node mặc định; đổi lại bằng `nvm use 22`):
+
+```powershell
+nvm use 24
+```
+
+```powershell
+npm install
+```
+
+```powershell
+npm run build:android
+```
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"; .\android\gradlew.bat -p android assembleDebug
+```
+
+APK nằm ở `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+`build:android` đọc thêm `.env.android` để APK không dùng đăng nhập ẩn danh. Lần đầu mở, app hỏi nơi lưu sổ:
+
+- **Chỉ trên máy này**: không cần tài khoản hay mạng, sao lưu và khôi phục bằng file trong Cài đặt.
+- **Đồng bộ với tài khoản**: dùng chung dữ liệu với web, ghi được khi mất mạng rồi gửi sau.
+
+### Chuẩn bị Supabase cho chế độ đồng bộ
+
+Làm một lần:
+
+1. Chạy lại toàn bộ `supabase_schema.sql` trong SQL Editor (thêm bảng `applied_ops` và các hàm `_v2`; phần web đang dùng không đổi).
+2. Vào **Authentication → URL Configuration → Redirect URLs**, thêm `com.spduyvn.dmoney://auth-callback`.
+
+Link đăng nhập phải được mở trên chính điện thoại đã bấm gửi.

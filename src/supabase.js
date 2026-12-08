@@ -1,18 +1,21 @@
 ﻿import { createClient } from '@supabase/supabase-js'
+import { fetchAllRows } from './utils/paginate'
 
 // Set these in a .env file at project root (see README):
 // VITE_SUPABASE_URL=...
 // VITE_SUPABASE_ANON_KEY=...
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY
+  import.meta.env.VITE_SUPABASE_ANON_KEY,
+  // App Android nhận link đăng nhập qua deep link nên dùng PKCE; web giữ mặc định.
+  import.meta.env.MODE === 'android' ? { auth: { flowType: 'pkce', detectSessionInUrl: false } } : undefined
 )
 
-export async function signInWithMagicLink(email) {
+export async function signInWithMagicLink(email, redirectTo = window.location.origin) {
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: window.location.origin
+      emailRedirectTo: redirectTo
     }
   })
   if (error) throw error
@@ -24,8 +27,14 @@ export async function signInAnonymously() {
   return data.session
 }
 
-export async function signOut() {
-  const { error } = await supabase.auth.signOut()
+/** Đổi mã trong deep link đăng nhập lấy phiên. */
+export async function exchangeAuthCode(code) {
+  const { error } = await supabase.auth.exchangeCodeForSession(code)
+  if (error) throw error
+}
+
+export async function signOut(options) {
+  const { error } = await supabase.auth.signOut(options)
   if (error) throw error
 }
 
@@ -36,16 +45,23 @@ export async function getSession() {
 }
 
 export function onAuthStateChange(callback) {
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-    callback(session)
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    callback(session, event)
   })
   return data.subscription
 }
 
-export async function fetchEvents() {
-  const { data, error } = await supabase.from('events').select('*').order('start_date', { ascending: false })
-  if (error) throw error
-  return data
+// Supabase giới hạn số dòng mỗi request nên mọi truy vấn danh sách phải tải theo trang.
+// Thêm thứ tự theo id để ranh giới giữa các trang ổn định.
+function selectAll(table, orderColumn, ascending, filter = (query) => query) {
+  return fetchAllRows((from, to) => filter(supabase.from(table).select('*', { count: 'exact' }))
+    .order(orderColumn, { ascending })
+    .order('id', { ascending: true })
+    .range(from, to))
+}
+
+export function fetchEvents() {
+  return selectAll('events', 'start_date', false)
 }
 
 export async function addEvent(name, startDate, endDate, note) {
@@ -59,19 +75,12 @@ export async function deleteEvent(id) {
   if (error) throw error
 }
 
-export async function fetchEntries() {
-  const { data, error } = await supabase
-    .from('entries')
-    .select('*')
-    .order('created_at', { ascending: false })
-  if (error) throw error
-  return data
+export function fetchEntries() {
+  return selectAll('entries', 'created_at', false)
 }
 
-export async function fetchEventEntries(eventId) {
-  const { data, error } = await supabase.from('entries').select('*').eq('event_id', eventId).order('created_at', { ascending: false })
-  if (error) throw error
-  return data
+export function fetchEventEntries(eventId) {
+  return selectAll('entries', 'created_at', false, (query) => query.eq('event_id', eventId))
 }
 
 export async function addEntry(amount, note, accountType, tag, entryType = 'transaction', countsTowardDaily = true, eventId = null, createdAt = null, transferId = null) {
@@ -89,13 +98,8 @@ export async function deleteEntry(id) {
   if (error) throw error
 }
 
-export async function fetchTags() {
-  const { data, error } = await supabase
-    .from('tags')
-    .select('*')
-    .order('name', { ascending: true })
-  if (error) throw error
-  return data
+export function fetchTags() {
+  return selectAll('tags', 'name', true)
 }
 
 export async function addTags(names) {
@@ -124,14 +128,12 @@ export async function deleteTag(id) {
 }
 
 export async function fetchDebtData() {
-  const [accountsResult, entriesResult, plansResult] = await Promise.all([
-    supabase.from('debt_accounts').select('*').order('created_at', { ascending: false }),
-    supabase.from('debt_entries').select('*').order('occurred_at', { ascending: false }),
-    supabase.from('debt_month_plans').select('*').order('month', { ascending: true })
+  const [accounts, entries, plans] = await Promise.all([
+    selectAll('debt_accounts', 'created_at', false),
+    selectAll('debt_entries', 'occurred_at', false),
+    selectAll('debt_month_plans', 'month', true)
   ])
-  const error = accountsResult.error || entriesResult.error || plansResult.error
-  if (error) throw error
-  return { accounts: accountsResult.data, entries: entriesResult.data, plans: plansResult.data }
+  return { accounts, entries, plans }
 }
 
 async function callDebtRpc(name, args) {
