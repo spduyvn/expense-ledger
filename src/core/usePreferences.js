@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { browserTimeZone, dateKey, formatDate, ledgerDateKey } from '../utils/date'
 import { formatMoney } from '../utils/money'
 
@@ -7,7 +7,11 @@ export const textSizes = [{ value: 'sm', label: 'Nhỏ' }, { value: 'md', label:
 /** Lựa chọn hiển thị lưu trên thiết bị, cùng các hàm định dạng phụ thuộc vào chúng. */
 export function usePreferences() {
   const balancesHidden = ref(false)
-  const appearance = ref('dashboard')
+  const theme = ref('system')
+  const darkQuery = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-color-scheme: dark)') : null
+  const systemDark = ref(Boolean(darkQuery?.matches))
+  const isDark = computed(() => theme.value === 'system' ? systemDark.value : theme.value === 'dark')
+  darkQuery?.addEventListener('change', (event) => { systemDark.value = event.matches })
   // Múi giờ của app (tên cũ giữ theo khoá đã lưu). Chưa chọn thì đi theo hệ thống.
   const dayResetTimeZone = ref(browserTimeZone())
   const followsSystemTimeZone = ref(true)
@@ -20,11 +24,17 @@ export function usePreferences() {
     if (typeof document !== 'undefined') document.documentElement.dataset.textSize = textSize.value
   }
 
+  watch(isDark, (dark) => {
+    if (typeof document !== 'undefined') document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  }, { immediate: true })
+
   function loadPreferences() {
     try {
       balancesHidden.value = localStorage.getItem('dmoney-balances-hidden') === 'true'
-      const savedAppearance = localStorage.getItem('dmoney-appearance')
-      if (['dashboard', 'ledger', 'modern', 'midnight', 'breeze'].includes(savedAppearance)) appearance.value = savedAppearance
+      // Giữ lựa chọn cũ: khoá riêng của Android, hoặc giao diện "Đêm neon" trên web.
+      const savedTheme = localStorage.getItem('dmoney-theme') || localStorage.getItem('dmoney-mobile-theme')
+      if (['system', 'light', 'dark'].includes(savedTheme)) theme.value = savedTheme
+      else if (localStorage.getItem('dmoney-appearance') === 'midnight') theme.value = 'dark'
       const savedDayResetTimeZone = localStorage.getItem('dmoney-day-reset-time-zone')
       if (savedDayResetTimeZone) {
         dayResetTimeZone.value = savedDayResetTimeZone
@@ -55,9 +65,9 @@ export function usePreferences() {
     savePreference('dmoney-balances-hidden', String(balancesHidden.value))
   }
 
-  function setAppearance(value) {
-    appearance.value = value
-    savePreference('dmoney-appearance', value)
+  function setTheme(value) {
+    theme.value = value
+    savePreference('dmoney-theme', value)
   }
 
   /** Giá trị rỗng nghĩa là đi theo múi giờ hệ thống. */
@@ -118,8 +128,8 @@ export function usePreferences() {
   }
 
   return {
-    balancesHidden, appearance, dayResetTimeZone, followsSystemTimeZone, dayResetHour, moneyUnit, textSize, currentDate,
-    loadPreferences, toggleBalances, setAppearance, setDayResetTimeZone, setDayResetHour, setMoneyUnit, setTextSize,
+    balancesHidden, theme, isDark, dayResetTimeZone, followsSystemTimeZone, dayResetHour, moneyUnit, textSize, currentDate,
+    loadPreferences, toggleBalances, setTheme, setDayResetTimeZone, setDayResetHour, setMoneyUnit, setTextSize,
     fmt, utcDateKey, calendarDateKey, isSameUtcDay, fmtTime
   }
 }

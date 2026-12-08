@@ -24,7 +24,9 @@ defineEmits(['dismiss'])
 .toast-error .toast-icon { background: #ffa585; }
 .toast-message { flex: 1; min-width: 0; padding: 8px 0; overflow-wrap: anywhere; }
 .toast .toast-close { flex: 0 0 auto; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #d8d3ca; font-size: 1.5rem; line-height: 1; cursor: pointer; }
-.toast .toast-close:focus-visible { outline: 2px solid #f2c46d; outline-offset: -4px; }
+.toast .toast-close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+:root[data-theme='dark'] .toast { background: #2a3547; }
+:root[data-theme='dark'] .toast .toast-icon { color: #06182e; }
 .toast-enter-active, .toast-leave-active, .toast-move { transition: opacity 0.2s ease, transform 0.2s ease; }
 .toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(-12px); }
 @media (prefers-reduced-motion: reduce) {

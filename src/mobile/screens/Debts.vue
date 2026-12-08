@@ -4,6 +4,8 @@ import { accountLabel, accountTypes } from '../../core/accounts'
 import { parseMoney, toMoneyInput } from '../../utils/money'
 import { useApp } from '../app'
 import Sheet from '../components/Sheet.vue'
+import CategoryIcon from '../../components/CategoryIcon.vue'
+import Icon from '../../components/Icon.vue'
 
 const { preferences, debtActions, notifications, confirm } = useApp()
 const { balancesHidden, moneyUnit, utcDateKey, fmt } = preferences
@@ -92,21 +94,28 @@ async function deleteDebt() {
 
 <template>
   <main class="screen">
-    <div class="title-row"><h1>Khoản nợ</h1><button type="button" class="chip" @click="scheduleOpen = true">Lịch trả nợ</button></div>
-    <div class="grid2">
-      <div class="card"><p class="muted">Tổng đang nợ</p><p class="big">{{ money(currentDebt) }}</p></div>
-      <div class="card"><p class="muted">Đang cho vay</p><p class="big">{{ money(currentLent) }}</p></div>
-    </div>
-    <p v-if="!debts.length" class="empty">Chưa có khoản nào.</p>
-    <button v-for="debt in debts" :key="debt.id" type="button" class="card stack" style="border: 0; text-align: left; gap: 8px" @click="selectedId = debt.id">
-      <span class="line"><b>{{ debt.name }}</b><b>{{ money(debt.balance) }}</b></span>
-      <span v-if="!isLent(debt)" class="track"><i :style="{ width: `${progress(debt)}%` }"></i></span>
-      <span class="muted">{{ isLent(debt) ? `Cho vay · hẹn trả ${dateLabel(debt.due_date)}` : `Tháng này còn ${money(debt.monthRemaining)}` }}</span>
-    </button>
+    <div class="title-row"><h1>Khoản nợ</h1><button type="button" class="chip" @click="scheduleOpen = true"><Icon name="calendar" :size="18" />Lịch trả</button></div>
+    <section class="hero">
+      <div><p class="muted">Tổng đang nợ</p><p class="hero-total">{{ money(currentDebt) }}</p></div>
+      <div class="hero-split"><div><i class="income-ink"><Icon name="down" :size="16" /></i><span><span class="muted">Đang cho vay</span><b class="income-ink">{{ money(currentLent) }}</b></span></div></div>
+    </section>
     <div class="actions">
       <button type="button" class="btn primary" @click="openForm('create')">Thêm khoản nợ</button>
       <button type="button" class="btn" @click="openForm('create', { lent: true })">Cho vay</button>
     </div>
+    <div v-if="!debts.length" class="card empty-state">
+      <span><Icon name="card" :size="28" /></span>
+      <b>Chưa có khoản nào</b>
+      <p class="muted">Ghi lại khoản nợ hoặc cho vay để theo dõi lịch trả.</p>
+    </div>
+    <button v-for="debt in debts" :key="debt.id" type="button" class="card stack" @click="selectedId = debt.id">
+      <span class="line">
+        <CategoryIcon :icon="isLent(debt) ? 'down' : 'card'" :color="isLent(debt) ? '#1f8a5b' : '#b4572f'" />
+        <span class="row-main"><span class="row-title">{{ debt.name }}</span><span class="muted">{{ isLent(debt) ? `Cho vay · hẹn trả ${dateLabel(debt.due_date)}` : `Tháng này còn ${money(debt.monthRemaining)}` }}</span></span>
+        <span class="row-amount">{{ money(debt.balance) }}</span>
+      </span>
+      <span v-if="!isLent(debt) && debt.monthPlanned" class="track"><i :style="{ width: `${progress(debt)}%` }"></i></span>
+    </button>
 
     <Sheet v-if="selected" :title="selected.name" @close="selectedId = null">
       <div class="card"><p class="muted">{{ isLent(selected) ? `Còn cho vay · hẹn trả ${dateLabel(selected.due_date)}` : 'Tổng nợ còn lại' }}</p><p class="big">{{ money(selected.balance) }}</p><p v-if="selected.note" class="muted">{{ selected.note }}</p></div>

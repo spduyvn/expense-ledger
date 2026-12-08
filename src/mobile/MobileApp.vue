@@ -16,7 +16,7 @@ import { useMonthlyReport } from '../core/useMonthlyReport'
 import { appKey, closeTopLayer } from './app'
 import { readMode, syncBackend } from './local'
 import { switchingToSync } from './switching'
-import Icon from './components/Icon.vue'
+import Icon from '../components/Icon.vue'
 import Sheet from './components/Sheet.vue'
 import ToastStack from '../components/ToastStack.vue'
 import Overview from './screens/Overview.vue'
@@ -34,7 +34,7 @@ const isLocalEnvironment = !localMode && import.meta.env.VITE_APP_ENV === 'local
 const tabs = [
   { key: 'overview', label: 'Tổng quan', icon: 'home', view: Overview },
   { key: 'entries', label: 'Giao dịch', icon: 'list', view: Entries },
-  { key: 'debts', label: 'Nợ', icon: 'debt', view: Debts },
+  { key: 'debts', label: 'Nợ', icon: 'card', view: Debts },
   { key: 'report', label: 'Báo cáo', icon: 'chart', view: Report }
 ]
 const overlays = { add: AddEntry, settings: Settings, events: Events }
@@ -74,21 +74,9 @@ const stopSyncListeners = localMode ? [] : [
 const history = useHistory({ ledger, preferences, pageSize: 10 })
 const report = useMonthlyReport({ ledger, preferences })
 
-const storedTheme = (() => { try { return localStorage.getItem('dmoney-mobile-theme') } catch { return null } })()
-const theme = ref(['light', 'dark'].includes(storedTheme) ? storedTheme : 'system')
-const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
-const systemDark = ref(darkQuery.matches)
-const isDark = computed(() => theme.value === 'system' ? systemDark.value : theme.value === 'dark')
-const onSystemTheme = (event) => { systemDark.value = event.matches }
-
-watch(isDark, (dark) => {
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+watch(preferences.isDark, (dark) => {
   if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
 }, { immediate: true })
-
-watch(theme, (value) => {
-  try { localStorage.setItem('dmoney-mobile-theme', value) } catch { /* chỉ áp dụng trong phiên này */ }
-})
 
 function openEntry(row) { detailEntry.value = row }
 
@@ -119,7 +107,6 @@ const onKeydown = (event) => { if (event.key === 'Escape') goBack() }
 const nativeListeners = []
 
 onMounted(async () => {
-  darkQuery.addEventListener('change', onSystemTheme)
   document.addEventListener('keydown', onKeydown)
   if (Capacitor.isNativePlatform()) {
     nativeListeners.push(await NativeApp.addListener('backButton', goBack))
@@ -144,7 +131,6 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  darkQuery.removeEventListener('change', onSystemTheme)
   document.removeEventListener('keydown', onKeydown)
   nativeListeners.forEach((listener) => listener.remove())
   sessionState.stopSession()
@@ -153,7 +139,7 @@ onUnmounted(() => {
 })
 
 provide(appKey, {
-  localMode, isLocalEnvironment, syncStatus, tab, overlay, today, theme, openEntry, openEvents, closeEvents, confirm,
+  localMode, isLocalEnvironment, syncStatus, tab, overlay, today, openEntry, openEvents, closeEvents, confirm,
   notifications, preferences, ledger, sessionState, entryActions, tagActions, debtActions, eventActions, history, report
 })
 
@@ -169,11 +155,13 @@ const { fmt, fmtTime, calendarDateKey } = preferences
   <Login v-else-if="!session" />
   <div v-else class="shell">
     <component :is="currentView" />
-    <button v-if="tab === 'overview' || tab === 'entries'" type="button" class="fab" aria-label="Ghi giao dịch" @click="overlay = 'add'"><Icon name="plus" :size="30" /></button>
     <nav class="tabbar" aria-label="Khu vực ứng dụng">
-      <button v-for="item in tabs" :key="item.key" type="button" :class="{ on: tab === item.key }" :aria-current="tab === item.key ? 'page' : undefined" @click="tab = item.key">
-        <span><Icon :name="item.icon" :size="22" /></span>{{ item.label }}
-      </button>
+      <template v-for="(item, index) in tabs" :key="item.key">
+        <button v-if="index === 2" type="button" class="tab-add" aria-label="Ghi giao dịch" @click="overlay = 'add'"><span><Icon name="plus" :size="30" /></span></button>
+        <button type="button" :class="{ on: tab === item.key }" :aria-current="tab === item.key ? 'page' : undefined" @click="tab = item.key">
+          <Icon :name="item.icon" :size="24" />{{ item.label }}
+        </button>
+      </template>
     </nav>
 
     <component :is="overlays[overlay]" v-if="overlay" />

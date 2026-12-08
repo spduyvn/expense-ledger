@@ -1,14 +1,16 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { accountTypes } from '../../core/accounts'
+import { accountIcons } from '../../utils/category'
+import CategoryIcon from '../../components/CategoryIcon.vue'
 import { useApp } from '../app'
 import { syncLabel } from '../logic'
-import Icon from '../components/Icon.vue'
+import Icon from '../../components/Icon.vue'
 import Sheet from '../components/Sheet.vue'
 import EntryRow from '../components/EntryRow.vue'
 
-const { openEvents, syncStatus, tab, overlay, today, preferences, ledger, entryActions, debtActions, notifications } = useApp()
-const { balancesHidden, dayResetTimeZone, moneyUnit, toggleBalances, fmt, utcDateKey, calendarDateKey } = preferences
+const { openEvents, localMode, syncStatus, tab, overlay, today, preferences, ledger, entryActions, debtActions, notifications } = useApp()
+const { balancesHidden, isDark, dayResetTimeZone, moneyUnit, toggleBalances, fmt, utcDateKey, calendarDateKey } = preferences
 const { loading, entries, events, currentBalance, balancesByAccount, todayRows, dailyIncome, dailyExpense, load } = ledger
 const { currentMonthDebt, nextMonthDebt } = debtActions
 const { selectedAccountType, editingBalance, balanceInput, savingBalance, startBalanceEdit, saveBalance, cancelBalanceEdit } = entryActions
@@ -33,39 +35,60 @@ function adjust(value) {
 <template>
   <main class="screen">
     <div class="title-row">
-      <div style="flex: 1"><p class="muted">{{ dateLabel }}</p><h1>DMoney</h1></div>
+      <div style="flex: 1; min-width: 0"><p class="muted">{{ dateLabel }}</p><h1>DMoney</h1></div>
       <button v-if="syncText" type="button" class="chip" :class="{ neg: syncStatus.failed }" @click="overlay = 'settings'">{{ syncText }}</button>
-      <button type="button" class="icon-btn" aria-label="Cài đặt" @click="overlay = 'settings'"><Icon name="gear" /></button>
+      <button type="button" class="icon-btn filled" aria-label="Cài đặt" @click="overlay = 'settings'"><Icon name="gear" /></button>
     </div>
 
     <section class="hero">
-      <div class="line"><span class="muted">Tổng số dư</span><button type="button" class="link-btn" style="color: #f2c46d" @click="toggleBalances">{{ balancesHidden ? 'Hiện' : 'Ẩn' }}</button></div>
-      <p class="hero-total">{{ money(currentBalance) }}</p>
-      <div class="muted">{{ dayName }} thu <b style="color: #8ee0bd">+{{ fmt(dailyIncome) }}</b> · chi <b style="color: #ffb59a">−{{ fmt(dailyExpense) }}</b></div>
+      <div>
+        <div class="line"><span class="muted">Tổng số dư</span><button type="button" class="icon-btn" :aria-label="balancesHidden ? 'Hiện số dư' : 'Ẩn số dư'" :aria-pressed="balancesHidden" @click="toggleBalances"><Icon :name="balancesHidden ? 'eyeOff' : 'eye'" :size="22" /></button></div>
+        <p class="hero-total">{{ money(currentBalance) }}</p>
+      </div>
+      <div class="section" style="gap: 8px">
+      <p class="muted">{{ dayName }}</p>
+      <div class="hero-split">
+        <div><i class="income-ink"><Icon name="down" :size="16" /></i><span><span class="muted">Thu</span><b class="income-ink">+{{ fmt(dailyIncome) }}</b></span></div>
+        <div><i class="expense-ink"><Icon name="up" :size="16" /></i><span><span class="muted">Chi</span><b class="expense-ink">−{{ fmt(dailyExpense) }}</b></span></div>
+      </div>
+      </div>
     </section>
 
     <div class="grid3">
-      <button v-for="account in accountTypes" :key="account.value" type="button" class="card" style="border: 0; text-align: left; padding: 12px" :aria-label="`${account.label}, chạm để đặt số dư`" @click="adjust(account.value)">
-        <span class="muted">{{ account.label }}</span><br><b :class="{ neg: !balancesHidden && balancesByAccount[account.value] < 0 }">{{ money(balancesByAccount[account.value]) }}</b>
+      <button v-for="account in accountTypes" :key="account.value" type="button" class="card account" :aria-label="`${account.label}, chạm để đặt số dư`" @click="adjust(account.value)">
+        <CategoryIcon :icon="accountIcons[account.value]" :color="isDark ? '#3f82d6' : '#8a6420'" :size="36" />
+        <span class="muted">{{ account.label }}</span>
+        <b :class="{ neg: !balancesHidden && balancesByAccount[account.value] < 0 }">{{ money(balancesByAccount[account.value]) }}</b>
       </button>
     </div>
 
-    <button type="button" class="card line" style="border: 0; text-align: left" @click="tab = 'debts'">
-      <span><span class="muted">Cần trả tháng này</span><br><b>{{ money(currentMonthDebt) }}</b></span>
-      <span><span class="muted">Tháng sau</span><br><b>{{ money(nextMonthDebt) }}</b></span>
-      <span class="link-btn">Xem nợ</span>
-    </button>
+    <div class="section">
+      <button type="button" class="card nav-card" @click="tab = 'debts'">
+        <CategoryIcon icon="card" color="#b4572f" />
+        <span class="row-main"><span class="muted">Cần trả tháng này</span><b>{{ money(currentMonthDebt) }}</b><span class="muted">Tháng sau {{ money(nextMonthDebt) }}</span></span>
+        <Icon name="right" :size="20" />
+      </button>
+      <button type="button" class="card nav-card" @click="openEvents">
+        <CategoryIcon icon="flag" color="#4f63c8" />
+        <span class="row-main"><b>Sự kiện</b><span class="muted">{{ events.length ? `${events.length} sự kiện đang theo dõi` : 'Gom chi phí cho chuyến đi, dịp lễ' }}</span></span>
+        <Icon name="right" :size="20" />
+      </button>
+    </div>
 
-    <section class="card">
-      <div class="line"><h2 style="font-size: var(--fs-body)">Hôm nay</h2><button type="button" class="link-btn" @click="tab = 'entries'">Tất cả</button></div>
+    <section class="section">
+      <div class="section-head"><h2>{{ dayName }}</h2><button type="button" class="link-btn" @click="tab = 'entries'">Xem tất cả</button></div>
       <p v-if="loading && !entries.length" class="empty">Đang tải…</p>
-      <p v-else-if="!todayRows.length" class="empty">Hôm nay chưa có giao dịch.</p>
-      <EntryRow v-for="row in todayRows.slice(0, limit)" :key="row.id" :row="row" />
-      <button v-if="todayRows.length > limit" type="button" class="link-btn" @click="limit += 20">Xem thêm</button>
+      <div v-else-if="!todayRows.length" class="card empty-state">
+        <span><Icon name="receipt" :size="28" /></span>
+        <b>Chưa có giao dịch</b>
+        <p class="muted">Chạm nút + ở dưới để ghi khoản đầu tiên.</p>
+        <button v-if="!localMode && !entries.length" type="button" class="link-btn" @click="load">Tải lại dữ liệu</button>
+      </div>
+      <div v-else class="card list">
+        <EntryRow v-for="row in todayRows.slice(0, limit)" :key="row.id" :row="row" />
+        <button v-if="todayRows.length > limit" type="button" class="link-btn" @click="limit += 20">Xem thêm</button>
+      </div>
     </section>
-
-    <button v-if="!loading && !entries.length" type="button" class="btn" @click="load">Tải lại dữ liệu</button>
-    <button type="button" class="link-btn" style="align-self: flex-start" @click="openEvents">Sự kiện ({{ events.length }})</button>
 
     <Sheet v-if="editingBalance" :title="`Đặt số dư ${adjusting?.label}`" @close="cancelBalanceEdit">
       <form class="stack" @submit.prevent="saveBalance">
