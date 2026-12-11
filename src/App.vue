@@ -14,6 +14,7 @@ import MonthlyReport from './components/MonthlyReport.vue'
 import ToastStack from './components/ToastStack.vue'
 import EntryEditDialog from './components/EntryEditDialog.vue'
 import BudgetPanel from './components/BudgetPanel.vue'
+import TrendChart from './components/TrendChart.vue'
 import DebtSummary from './components/DebtSummary.vue'
 import Icon from './components/Icon.vue'
 import { accountTypes, balanceAccountTypes, accountLabel } from './core/accounts'
@@ -27,6 +28,7 @@ import { useDebts } from './core/useDebts'
 import { useEvents } from './core/useEvents'
 import { useHistory } from './core/useHistory'
 import { useMonthlyReport } from './core/useMonthlyReport'
+import { useSpendAlert } from './core/useSpendAlert'
 import { useBudgets } from './core/useBudgets'
 import { useDataExchange } from './core/useDataExchange'
 
@@ -59,7 +61,7 @@ const { toasts, error, actionLoading, notifyError, dismissToast } = notification
 
 const preferences = usePreferences()
 const {
-  balancesHidden, theme, dayResetTimeZone, moneyUnit, textSize, currentDate,
+  balancesHidden, hiddenItems, toggleHidden, theme, dayResetTimeZone, moneyUnit, textSize, currentDate,
   loadPreferences, toggleBalances, setTheme, setDayResetTimeZone, setMoneyUnit, setTextSize,
   fmt, isSameUtcDay, fmtTime
 } = preferences
@@ -103,7 +105,9 @@ const {
   createEvent, addEventEntry, removeEvent
 } = useEvents({ ledger, notifications, preferences })
 
-const { monthlyReport, reportMonthLabel, reportCanMoveNext, moveReportMonth } = useMonthlyReport({ ledger, preferences })
+const { monthlyReport, trend, reportMonthLabel, reportCanMoveNext, moveReportMonth } = useMonthlyReport({ ledger, preferences })
+
+const { spendAlert, setSpendAlert } = useSpendAlert({ ledger, preferences, notifications })
 
 const { budgetsAvailable, budgetProgress, submitBudget, removeBudget } = useBudgets({ ledger, notifications, monthlyReport })
 
@@ -256,6 +260,7 @@ const detailVisibleRange = computed(() => {
       <div class="area-hero">
         <LedgerHeader
           :balances-hidden="balancesHidden"
+          :hidden-items="hiddenItems"
           :current-balance="currentBalance"
           :balances-by-account="balancesByAccount"
           :balance-account-types="balanceAccountTypes"
@@ -371,6 +376,10 @@ const detailVisibleRange = computed(() => {
             :format-amount="fmt"
             @move-month="moveReportMonth"
           >
+            <section class="card trend-card" aria-labelledby="trend-title">
+              <h3 id="trend-title">Xu hướng 6 tháng</h3>
+              <TrendChart :trend="trend" :format-amount="fmt" />
+            </section>
             <BudgetPanel
               :available="budgetsAvailable"
               :progress="budgetProgress"
@@ -410,6 +419,7 @@ const detailVisibleRange = computed(() => {
       <div class="area-debt">
         <DebtSummary
           :balances-hidden="balancesHidden"
+          :hidden-items="hiddenItems"
           :current-month-debt="currentMonthDebt"
           :next-month-debt="nextMonthDebt"
           :current-debt="currentDebt"
@@ -473,6 +483,7 @@ const detailVisibleRange = computed(() => {
       :open="debtManagerOpen"
       :debts="debts"
       :balances-hidden="balancesHidden"
+      :hidden-items="hiddenItems"
       :format-amount="fmt"
       :money-unit="moneyUnit"
       :error="error"
@@ -489,12 +500,18 @@ const detailVisibleRange = computed(() => {
       :open="debtScheduleOpen"
       :schedule="debtSchedule"
       :balances-hidden="balancesHidden"
+      :hidden-items="hiddenItems"
       :format-amount="fmt"
       @close="closeDebtSchedule"
     />
     <SettingsModal
       :open="settingsOpen"
       :is-local-environment="isLocalEnvironment"
+      :hidden-items="hiddenItems"
+      :debts="debts"
+      @toggle-hidden="toggleHidden"
+      :spend-alert="spendAlert"
+      @update:spend-alert="setSpendAlert"
       :theme="theme"
           :day-reset-time-zone="dayResetTimeZone"
           :money-unit="moneyUnit"

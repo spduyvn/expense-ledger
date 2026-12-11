@@ -30,7 +30,26 @@
                 <data android:scheme="com.spduyvn.dmoney" android:host="auth-callback" />
             </intent-filter>
 
+            <!-- Nút + trên widget mở thẳng màn ghi giao dịch. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="com.spduyvn.dmoney" android:host="add" />
+            </intent-filter>
+
         </activity>
+
+        <receiver
+            android:name=".DmoneyWidgetProvider"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dmoney_widget_info" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

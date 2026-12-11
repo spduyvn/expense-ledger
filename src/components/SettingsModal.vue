@@ -1,23 +1,35 @@
 <script setup>
 import { ref } from 'vue'
 import { textSizes } from '../core/usePreferences'
+import { accountKey, debtKey } from '../utils/hiddenItems'
+import { accountTypes } from '../core/accounts'
+import { parseMoney, toMoneyInput } from '../utils/money'
 
 const zones = ['Asia/Ho_Chi_Minh', 'Asia/Bangkok', 'Asia/Singapore', 'Asia/Tokyo', 'America/Los_Angeles', 'America/New_York', 'Europe/London']
 const themes = [{ value: 'system', label: 'Tự động' }, { value: 'light', label: 'Sáng' }, { value: 'dark', label: 'Tối' }]
 
-defineProps({
+const props = defineProps({
   busy: { type: Boolean, default: false },
   open: { type: Boolean, required: true },
   isLocalEnvironment: { type: Boolean, required: true },
   theme: { type: String, required: true },
   dayResetTimeZone: { type: String, required: true },
   moneyUnit: { type: String, required: true },
-  textSize: { type: String, required: true }
+  textSize: { type: String, required: true },
+  hiddenItems: { type: Array, default: () => [] },
+  debts: { type: Array, default: () => [] },
+  spendAlert: { type: Object, default: () => ({ daily: 0, monthly: 0 }) }
 })
 
-const emit = defineEmits(['close', 'update:theme', 'update:day-reset-time-zone', 'update:money-unit', 'update:text-size', 'open-tag-manager', 'sign-out', 'export-csv', 'export-json', 'import-file'])
+const emit = defineEmits(['close', 'update:theme', 'update:day-reset-time-zone', 'update:money-unit', 'update:text-size', 'toggle-hidden', 'update:spend-alert', 'open-tag-manager', 'sign-out', 'export-csv', 'export-json', 'import-file'])
 
 const fileInput = ref(null)
+
+// Ô trống hoặc không hợp lệ nghĩa là tắt ngưỡng đó.
+const limitText = (value) => (value ? toMoneyInput(value, props.moneyUnit) : '')
+function changeLimit(key, event) {
+  emit('update:spend-alert', { ...props.spendAlert, [key]: parseMoney(event.target.value, props.moneyUnit) || 0 })
+}
 
 function pickFile(event) {
   const file = event.target.files?.[0]
@@ -58,6 +70,22 @@ function pickFile(event) {
           <button type="button" :class="{ active: moneyUnit === 'k' }" role="radio" :aria-checked="moneyUnit === 'k'" @click="$emit('update:money-unit', 'k')">k · 1k = 1.000 đ</button>
           <button type="button" :class="{ active: moneyUnit === 'vnd' }" role="radio" :aria-checked="moneyUnit === 'vnd'" @click="$emit('update:money-unit', 'vnd')">đ · Nhập đủ đồng</button>
         </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="hidden-title">
+        <h3 id="hidden-title">Ẩn số tiền từng mục</h3>
+        <p>Chọn ví hoặc khoản nợ cần ẩn số tiền. Các số tổng gộp nhiều mục cũng được ẩn theo để không suy ngược ra được.</p>
+        <div class="hidden-list">
+          <label v-for="account in accountTypes" :key="account.value" class="hidden-row"><input type="checkbox" :checked="hiddenItems.includes(accountKey(account.value))" @change="$emit('toggle-hidden', accountKey(account.value))">{{ account.label }}</label>
+          <label v-for="debt in debts" :key="debt.id" class="hidden-row"><input type="checkbox" :checked="hiddenItems.includes(debtKey(debt.id))" @change="$emit('toggle-hidden', debtKey(debt.id))">{{ debt.debt_type === 'lent' ? 'Cho vay' : 'Nợ' }} · {{ debt.name }}</label>
+        </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="alert-title">
+        <h3 id="alert-title">Cảnh báo chi tiêu</h3>
+        <p>Báo ngay khi tổng chi vượt ngưỡng. Để trống để tắt. Nhập theo đơn vị đang chọn ({{ moneyUnit === 'k' ? 'nghìn đồng' : 'đồng' }}).</p>
+        <label class="time-zone-field">Ngưỡng chi mỗi ngày<input class="note-input" type="text" inputmode="decimal" placeholder="Ví dụ: 500" :value="limitText(spendAlert.daily)" @change="changeLimit('daily', $event)"></label>
+        <label class="time-zone-field">Ngưỡng chi mỗi tháng<input class="note-input" type="text" inputmode="decimal" placeholder="Ví dụ: 10000" :value="limitText(spendAlert.monthly)" @change="changeLimit('monthly', $event)"></label>
       </section>
 
       <section class="settings-section" aria-labelledby="day-reset-title">

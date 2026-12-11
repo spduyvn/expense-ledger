@@ -19,6 +19,9 @@ import { appKey, closeTopLayer } from './app'
 import { readMode, syncBackend } from './local'
 import { saveBackupFile } from './backupFile'
 import { useReminders } from './useReminders'
+import { useSpendAlert } from '../core/useSpendAlert'
+import { notifyNow } from './reminders'
+import { useWidget } from './useWidget'
 import { switchingToSync } from './switching'
 import Icon from '../components/Icon.vue'
 import Sheet from './components/Sheet.vue'
@@ -79,6 +82,8 @@ const stopSyncListeners = localMode ? [] : [
 const history = useHistory({ ledger, preferences, pageSize: 10 })
 const report = useMonthlyReport({ ledger, preferences })
 const reminderActions = useReminders({ ledger, debts: debtActions.debts, preferences, notifications })
+useWidget({ ledger, preferences })
+const spendAlertActions = useSpendAlert({ ledger, preferences, notifications, notify: notifyNow })
 const budgetActions = useBudgets({ ledger, notifications, monthlyReport: report.monthlyReport, confirm: (message) => confirm(message, { title: 'Xoá ngân sách?', okLabel: 'Xoá' }) })
 const dataExchange = useDataExchange({
   ledger,
@@ -135,6 +140,10 @@ onMounted(async () => {
   document.addEventListener('keydown', onKeydown)
   if (Capacitor.isNativePlatform()) {
     nativeListeners.push(await NativeApp.addListener('backButton', goBack))
+    // Nút + trên widget mở màn ghi giao dịch (khi app đang chạy hoặc vừa được mở từ widget).
+    const openAdd = (url) => { if (url?.startsWith('com.spduyvn.dmoney://add')) overlay.value = 'add' }
+    nativeListeners.push(await NativeApp.addListener('appUrlOpen', ({ url }) => openAdd(url)))
+    openAdd((await NativeApp.getLaunchUrl())?.url)
     // App Android có thể ở nền nhiều ngày: tải lại để "Hôm nay" và số liệu không bị cũ.
     nativeListeners.push(await NativeApp.addListener('appStateChange', ({ isActive }) => {
       if (!isActive) return
@@ -166,7 +175,7 @@ onUnmounted(() => {
 
 provide(appKey, {
   localMode, isLocalEnvironment, syncStatus, tab, overlay, today, openEntry, openEvents, closeEvents, confirm,
-  notifications, preferences, ledger, sessionState, entryActions, tagActions, debtActions, eventActions, history, report, budgetActions, dataExchange, reminderActions
+  notifications, preferences, ledger, sessionState, entryActions, tagActions, debtActions, eventActions, history, report, budgetActions, dataExchange, reminderActions, spendAlertActions
 })
 
 const { session, authLoading, localAuthError } = sessionState

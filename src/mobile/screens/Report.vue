@@ -5,11 +5,12 @@ import Icon from '../../components/Icon.vue'
 import CategoryIcon from '../../components/CategoryIcon.vue'
 import DonutChart from '../../components/DonutChart.vue'
 import BudgetCard from '../components/BudgetCard.vue'
+import TrendChart from '../../components/TrendChart.vue'
 import { categoryStyle } from '../../utils/category'
 
 const { preferences, report } = useApp()
 const { fmt } = preferences
-const { monthlyReport, reportMonthLabel, reportCanMoveNext, moveReportMonth } = report
+const { monthlyReport, trend, reportMonthLabel, reportCanMoveNext, moveReportMonth } = report
 
 const picked = ref(null)
 watch(reportMonthLabel, () => { picked.value = null })
@@ -54,6 +55,11 @@ const breakdown = computed(() => (kind.value === 'expense' ? monthlyReport.value
           </div>
         </div>
       </template>
+    </section>
+
+    <section class="card stack">
+      <b>Xu hướng 6 tháng</b>
+      <TrendChart :trend="trend" :format-amount="fmt" />
     </section>
 
     <BudgetCard />

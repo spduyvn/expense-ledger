@@ -11,8 +11,14 @@ import ReminderCard from '../components/ReminderCard.vue'
 import Sheet from '../components/Sheet.vue'
 import CategoryIcon from '../../components/CategoryIcon.vue'
 import { categoryStyle } from '../../utils/category'
+import { accountKey, debtKey } from '../../utils/hiddenItems'
+import { accountTypes } from '../../core/accounts'
+import { parseMoney, toMoneyInput } from '../../utils/money'
 
-const { openEvents, localMode, overlay, preferences, ledger, tagActions } = useApp()
+const { openEvents, localMode, overlay, preferences, ledger, tagActions, debtActions, spendAlertActions } = useApp()
+const { spendAlert, setSpendAlert } = spendAlertActions
+const limitText = (value) => (value ? toMoneyInput(value, moneyUnit.value) : '')
+const changeLimit = (key, event) => setSpendAlert({ ...spendAlert.value, [key]: parseMoney(event.target.value, moneyUnit.value) || 0 })
 const { moneyUnit, dayResetTimeZone, followsSystemTimeZone, dayResetHour, balancesHidden, textSize, setTextSize, setMoneyUnit, setDayResetTimeZone, setDayResetHour, toggleBalances } = preferences
 const { tags, events } = ledger
 const { tagModalOpen, tagInput, editingTagId, editingTagName, openTagModal, closeTagModal, startTagEdit, cancelTagEdit, submitTag, saveTag, removeTag } = tagActions
@@ -49,6 +55,18 @@ const resetHours = Array.from({ length: 13 }, (_, hour) => ({ value: hour, label
         <b>Chủ đề</b>
         <div class="segmented"><button v-for="item in themes" :key="item.value" type="button" :class="{ on: preferences.theme.value === item.value }" @click="preferences.setTheme(item.value)">{{ item.label }}</button></div>
         <label class="switch">Ẩn số dư<input type="checkbox" :checked="balancesHidden" @change="toggleBalances"></label>
+      </section>
+      <section class="card stack">
+        <b>Cảnh báo chi tiêu</b>
+        <p class="muted">Báo ngay khi tổng chi vượt ngưỡng. Để trống để tắt ({{ moneyUnit === 'k' ? 'nghìn đồng' : 'đồng' }}).</p>
+        <label class="field">Ngưỡng chi mỗi ngày<input class="input" type="text" inputmode="decimal" placeholder="Ví dụ: 500" :value="limitText(spendAlert.daily)" @change="changeLimit('daily', $event)"></label>
+        <label class="field">Ngưỡng chi mỗi tháng<input class="input" type="text" inputmode="decimal" placeholder="Ví dụ: 10000" :value="limitText(spendAlert.monthly)" @change="changeLimit('monthly', $event)"></label>
+      </section>
+      <section class="card stack">
+        <b>Ẩn số tiền từng mục</b>
+        <p class="muted">Số tổng gộp nhiều mục cũng được ẩn theo để không suy ngược ra được.</p>
+        <label v-for="account in accountTypes" :key="account.value" class="switch">{{ account.label }}<input type="checkbox" :checked="preferences.hiddenItems.value.includes(accountKey(account.value))" @change="preferences.toggleHidden(accountKey(account.value))"></label>
+        <label v-for="debt in debtActions.debts.value" :key="debt.id" class="switch">{{ debt.debt_type === 'lent' ? 'Cho vay' : 'Nợ' }} · {{ debt.name }}<input type="checkbox" :checked="preferences.hiddenItems.value.includes(debtKey(debt.id))" @change="preferences.toggleHidden(debtKey(debt.id))"></label>
       </section>
       <section class="card stack">
         <label class="field">Múi giờ<select class="input" :value="followsSystemTimeZone ? '' : dayResetTimeZone" @change="setDayResetTimeZone($event.target.value)"><option value="">Theo hệ thống ({{ systemTimeZone }})</option><option v-for="[value, label] in zoneOptions" :key="value" :value="value">{{ label }}</option></select></label>

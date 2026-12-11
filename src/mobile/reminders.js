@@ -53,3 +53,13 @@ export async function scheduleReminders(reminders) {
     }))
   })
 }
+
+/** Thông báo hệ thống ngay lập tức (cảnh báo chi tiêu). Không xin quyền ở đây: chưa cấp thì chỉ có toast trong app. */
+export async function notifyNow(title, body) {
+  if (!remindersSupported) return
+  try {
+    if (!await notificationsAllowed()) return
+    await LocalNotifications.createChannel({ id: 'alerts', name: 'Cảnh báo chi tiêu', description: 'Báo khi chi tiêu vượt ngưỡng', importance: 4 })
+    await LocalNotifications.schedule({ notifications: [{ id: 5000 + Math.floor(Math.random() * 90000), title, body, channelId: 'alerts', schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true } }] })
+  } catch { /* toast trong app đã báo */ }
+}

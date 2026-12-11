@@ -324,3 +324,8 @@ input:not([type='checkbox']), select { min-width: 0; min-height: 46px; padding: 
 .budget-over .budget-status { color: var(--red); font-weight: 600; }
 .budget-form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .budget-form .add-btn, .budget-form .debt-modal-error { grid-column: 1 / -1; }
+
+.hidden-list { display: grid; gap: var(--space-2); }
+.hidden-row { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; }
+.trend-card { display: grid; gap: var(--space-3); padding: var(--space-4); }
+.trend-card h3 { margin: 0; }

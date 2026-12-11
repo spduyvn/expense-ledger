@@ -3,12 +3,13 @@ import { computed, ref } from 'vue'
 import { accountLabel, accountTypes } from '../../core/accounts'
 import { parseMoney, toMoneyInput } from '../../utils/money'
 import { useApp } from '../app'
+import { debtKey } from '../../utils/hiddenItems'
 import Sheet from '../components/Sheet.vue'
 import CategoryIcon from '../../components/CategoryIcon.vue'
 import Icon from '../../components/Icon.vue'
 
 const { preferences, debtActions, notifications, confirm } = useApp()
-const { balancesHidden, moneyUnit, utcDateKey, fmt } = preferences
+const { balancesHidden, isHidden, isGroupMasked, moneyUnit, utcDateKey, fmt } = preferences
 const { debts, currentDebt, currentLent, debtSchedule, createDebt, increaseDebt, submitDebtPayment, editDebt, removeDebt, updateDebtPlan, removeDebtPlan } = debtActions
 const { pushToast } = notifications
 
@@ -17,7 +18,9 @@ const form = ref(null)
 const scheduleOpen = ref(false)
 const saving = ref(false)
 const selected = computed(() => debts.value.find((debt) => debt.id === selectedId.value) || null)
-const money = (value) => balancesHidden.value ? '••••••' : fmt(value)
+const money = (value, hidden = balancesHidden.value) => hidden ? '••••••' : fmt(value)
+const totalHidden = computed(() => isGroupMasked('debt:'))
+const debtHidden = (debt) => isHidden(debtKey(debt.id))
 const monthLabel = (month) => `${month.slice(5, 7)}/${month.slice(0, 4)}`
 const dateLabel = (value) => value ? value.split('-').reverse().join('/') : 'chưa đặt'
 const progress = (debt) => debt.monthPlanned ? Math.min(100, Math.round(debt.monthPaid / debt.monthPlanned * 100)) : 0
@@ -96,8 +99,8 @@ async function deleteDebt() {
   <main class="screen">
     <div class="title-row"><h1>Khoản nợ</h1><button type="button" class="chip" @click="scheduleOpen = true"><Icon name="calendar" :size="18" />Lịch trả</button></div>
     <section class="hero">
-      <div><p class="muted">Tổng đang nợ</p><p class="hero-total">{{ money(currentDebt) }}</p></div>
-      <div class="hero-split"><div><i class="income-ink"><Icon name="down" :size="16" /></i><span><span class="muted">Đang cho vay</span><b class="income-ink">{{ money(currentLent) }}</b></span></div></div>
+      <div><p class="muted">Tổng đang nợ</p><p class="hero-total">{{ money(currentDebt, totalHidden) }}</p></div>
+      <div class="hero-split"><div><i class="income-ink"><Icon name="down" :size="16" /></i><span><span class="muted">Đang cho vay</span><b class="income-ink">{{ money(currentLent, totalHidden) }}</b></span></div></div>
     </section>
     <div class="actions">
       <button type="button" class="btn primary" @click="openForm('create')">Thêm khoản nợ</button>
@@ -111,20 +114,20 @@ async function deleteDebt() {
     <button v-for="debt in debts" :key="debt.id" type="button" class="card stack" @click="selectedId = debt.id">
       <span class="line">
         <CategoryIcon :icon="isLent(debt) ? 'down' : 'card'" :color="isLent(debt) ? '#1f8a5b' : '#b4572f'" />
-        <span class="row-main"><span class="row-title">{{ debt.name }}</span><span class="muted">{{ isLent(debt) ? `Cho vay · hẹn trả ${dateLabel(debt.due_date)}` : `Tháng này còn ${money(debt.monthRemaining)}` }}</span></span>
-        <span class="row-amount">{{ money(debt.balance) }}</span>
+        <span class="row-main"><span class="row-title">{{ debt.name }}</span><span class="muted">{{ isLent(debt) ? `Cho vay · hẹn trả ${dateLabel(debt.due_date)}` : `Tháng này còn ${money(debt.monthRemaining, debtHidden(debt))}` }}</span></span>
+        <span class="row-amount">{{ money(debt.balance, debtHidden(debt)) }}</span>
       </span>
       <span v-if="!isLent(debt) && debt.monthPlanned" class="track"><i :style="{ width: `${progress(debt)}%` }"></i></span>
     </button>
 
     <Sheet v-if="selected" :title="selected.name" @close="selectedId = null">
-      <div class="card"><p class="muted">{{ isLent(selected) ? `Còn cho vay · hẹn trả ${dateLabel(selected.due_date)}` : 'Tổng nợ còn lại' }}</p><p class="big">{{ money(selected.balance) }}</p><p v-if="selected.note" class="muted">{{ selected.note }}</p></div>
+      <div class="card"><p class="muted">{{ isLent(selected) ? `Còn cho vay · hẹn trả ${dateLabel(selected.due_date)}` : 'Tổng nợ còn lại' }}</p><p class="big">{{ money(selected.balance, debtHidden(selected)) }}</p><p v-if="selected.note" class="muted">{{ selected.note }}</p></div>
       <div v-if="!isLent(selected)" class="card grid3">
-        <div><p class="muted">Tháng này</p><b>{{ money(selected.monthPlanned) }}</b></div>
-        <div><p class="muted">Đã trả</p><b>{{ money(selected.monthPaid) }}</b></div>
-        <div><p class="muted">Còn trả</p><b>{{ money(selected.monthRemaining) }}</b></div>
-        <div><p class="muted">Đã trả trước</p><b>{{ money(selected.previousPaid) }}</b></div>
-        <div><p class="muted">Các tháng sau</p><b>{{ money(selected.upcomingDue) }}</b></div>
+        <div><p class="muted">Tháng này</p><b>{{ money(selected.monthPlanned, debtHidden(selected)) }}</b></div>
+        <div><p class="muted">Đã trả</p><b>{{ money(selected.monthPaid, debtHidden(selected)) }}</b></div>
+        <div><p class="muted">Còn trả</p><b>{{ money(selected.monthRemaining, debtHidden(selected)) }}</b></div>
+        <div><p class="muted">Đã trả trước</p><b>{{ money(selected.previousPaid, debtHidden(selected)) }}</b></div>
+        <div><p class="muted">Các tháng sau</p><b>{{ money(selected.upcomingDue, debtHidden(selected)) }}</b></div>
       </div>
       <button v-if="!isLent(selected) && selected.monthRemaining > 0" type="button" class="btn primary" @click="startPayment(Math.min(selected.monthRemaining, selected.balance))">Trả tháng này ({{ money(Math.min(selected.monthRemaining, selected.balance)) }})</button>
       <div class="actions">
@@ -175,8 +178,8 @@ async function deleteDebt() {
     <Sheet v-if="scheduleOpen" title="Lịch trả nợ" @close="scheduleOpen = false">
       <p v-if="!debtSchedule.length" class="empty">Chưa có lịch trả cho các tháng tiếp theo.</p>
       <section v-for="month in debtSchedule" :key="month.key" class="card stack">
-        <div class="line"><b>Tháng {{ monthLabel(month.key) }}</b><b>{{ money(month.total) }}</b></div>
-        <div v-for="item in month.items" :key="item.debtId" class="line muted"><span>{{ item.name }}</span><span>{{ money(item.amount) }}</span></div>
+        <div class="line"><b>Tháng {{ monthLabel(month.key) }}</b><b>{{ money(month.total, totalHidden) }}</b></div>
+        <div v-for="item in month.items" :key="item.debtId" class="line muted"><span>{{ item.name }}</span><span>{{ money(item.amount, isHidden(debtKey(item.debtId))) }}</span></div>
       </section>
     </Sheet>
   </main>

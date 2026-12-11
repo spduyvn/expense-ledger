@@ -4,13 +4,14 @@ import { accountTypes } from '../../core/accounts'
 import { accountIcons } from '../../utils/category'
 import CategoryIcon from '../../components/CategoryIcon.vue'
 import { useApp } from '../app'
+import { accountKey } from '../../utils/hiddenItems'
 import { syncLabel } from '../logic'
 import Icon from '../../components/Icon.vue'
 import Sheet from '../components/Sheet.vue'
 import EntryRow from '../components/EntryRow.vue'
 
 const { openEvents, localMode, syncStatus, tab, overlay, today, preferences, ledger, entryActions, debtActions, notifications } = useApp()
-const { balancesHidden, isDark, dayResetTimeZone, moneyUnit, toggleBalances, fmt, utcDateKey, calendarDateKey } = preferences
+const { balancesHidden, isHidden, isGroupMasked, isDark, dayResetTimeZone, moneyUnit, toggleBalances, fmt, utcDateKey, calendarDateKey } = preferences
 const { loading, entries, events, currentBalance, balancesByAccount, todayRows, dailyIncome, dailyExpense, load } = ledger
 const { currentMonthDebt, nextMonthDebt } = debtActions
 const { selectedAccountType, editingBalance, balanceInput, savingBalance, startBalanceEdit, saveBalance, cancelBalanceEdit } = entryActions
@@ -21,7 +22,10 @@ const dayName = computed(() => {
   const key = utcDateKey(today.value)
   return key === calendarDateKey(today.value) ? 'Hôm nay' : `Ngày ${key.slice(8)}/${key.slice(5, 7)}`
 })
-const money = (value) => balancesHidden.value ? '••••••' : fmt(value)
+const money = (value, hidden = balancesHidden.value) => hidden ? '••••••' : fmt(value)
+const accountHidden = (type) => isHidden(accountKey(type))
+const totalHidden = computed(() => isGroupMasked('account:'))
+const debtHidden = computed(() => isGroupMasked('debt:'))
 const limit = ref(20)
 const syncText = computed(() => syncLabel(syncStatus.value))
 const adjusting = computed(() => accountTypes.find((account) => account.value === selectedAccountType.value))
@@ -43,7 +47,7 @@ function adjust(value) {
     <section class="hero">
       <div>
         <div class="line"><span class="muted">Tổng số dư</span><button type="button" class="icon-btn" :aria-label="balancesHidden ? 'Hiện số dư' : 'Ẩn số dư'" :aria-pressed="balancesHidden" @click="toggleBalances"><Icon :name="balancesHidden ? 'eyeOff' : 'eye'" :size="22" /></button></div>
-        <p class="hero-total">{{ money(currentBalance) }}</p>
+        <p class="hero-total">{{ money(currentBalance, totalHidden) }}</p>
       </div>
       <div class="section" style="gap: 8px">
       <p class="muted">{{ dayName }}</p>
@@ -58,14 +62,14 @@ function adjust(value) {
       <button v-for="account in accountTypes" :key="account.value" type="button" class="card account" :aria-label="`${account.label}, chạm để đặt số dư`" @click="adjust(account.value)">
         <CategoryIcon :icon="accountIcons[account.value]" :color="isDark ? '#3f82d6' : '#8a6420'" :size="36" />
         <span class="muted">{{ account.label }}</span>
-        <b :class="{ neg: !balancesHidden && balancesByAccount[account.value] < 0 }">{{ money(balancesByAccount[account.value]) }}</b>
+        <b :class="{ neg: !accountHidden(account.value) && balancesByAccount[account.value] < 0 }">{{ money(balancesByAccount[account.value], accountHidden(account.value)) }}</b>
       </button>
     </div>
 
     <div class="section">
       <button type="button" class="card nav-card" @click="tab = 'debts'">
         <CategoryIcon icon="card" color="#b4572f" />
-        <span class="row-main"><span class="muted">Cần trả tháng này</span><b>{{ money(currentMonthDebt) }}</b><span class="muted">Tháng sau {{ money(nextMonthDebt) }}</span></span>
+        <span class="row-main"><span class="muted">Cần trả tháng này</span><b>{{ money(currentMonthDebt, debtHidden) }}</b><span class="muted">Tháng sau {{ money(nextMonthDebt, debtHidden) }}</span></span>
         <Icon name="right" :size="20" />
       </button>
       <button type="button" class="card nav-card" @click="openEvents">
