@@ -93,6 +93,22 @@ export async function addEntry(amount, note, accountType, tag, entryType = 'tran
   return data
 }
 
+export async function updateEntry(id, changes) {
+  const { data, error } = await supabase.from('entries').update(changes).eq('id', id).select().single()
+  if (error) throw error
+  return data
+}
+
+// Nhập theo lô; id đã có thì bỏ qua nên nhập lại cùng một file không tạo bản trùng.
+export async function importEntries(rows) {
+  for (let start = 0; start < rows.length; start += 500) {
+    const { error } = await supabase
+      .from('entries')
+      .upsert(rows.slice(start, start + 500), { onConflict: 'id', ignoreDuplicates: true })
+    if (error) throw error
+  }
+}
+
 export async function deleteEntry(id) {
   const { error } = await supabase.from('entries').delete().eq('id', id)
   if (error) throw error
@@ -186,3 +202,22 @@ export function deleteDebtPlan(debtId, month) {
   return callDebtRpc('delete_debt_plan', { p_debt_id: debtId, p_month: month })
 }
 
+
+export function fetchBudgets() {
+  return selectAll('budgets', 'tag', true)
+}
+
+export async function saveBudget(tag, monthlyAmount) {
+  const { data, error } = await supabase
+    .from('budgets')
+    .upsert({ tag, monthly_amount: monthlyAmount }, { onConflict: 'user_id,tag' })
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+export async function deleteBudget(id) {
+  const { error } = await supabase.from('budgets').delete().eq('id', id)
+  if (error) throw error
+}

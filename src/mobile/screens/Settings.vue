@@ -6,11 +6,19 @@ import { useApp, useBackHandler } from '../app'
 import Icon from '../../components/Icon.vue'
 import LocalData from '../components/LocalData.vue'
 import SyncData from '../components/SyncData.vue'
+import DataExchange from '../components/DataExchange.vue'
+import ReminderCard from '../components/ReminderCard.vue'
 import Sheet from '../components/Sheet.vue'
 import CategoryIcon from '../../components/CategoryIcon.vue'
 import { categoryStyle } from '../../utils/category'
+import { accountKey, debtKey } from '../../utils/hiddenItems'
+import { accountTypes } from '../../core/accounts'
+import { parseMoney, toMoneyInput } from '../../utils/money'
 
-const { openEvents, localMode, overlay, preferences, ledger, tagActions } = useApp()
+const { openEvents, localMode, overlay, preferences, ledger, tagActions, debtActions, spendAlertActions } = useApp()
+const { spendAlert, setSpendAlert } = spendAlertActions
+const limitText = (value) => (value ? toMoneyInput(value, moneyUnit.value) : '')
+const changeLimit = (key, event) => setSpendAlert({ ...spendAlert.value, [key]: parseMoney(event.target.value, moneyUnit.value) || 0 })
 const { moneyUnit, dayResetTimeZone, followsSystemTimeZone, dayResetHour, balancesHidden, textSize, setTextSize, setMoneyUnit, setDayResetTimeZone, setDayResetHour, toggleBalances } = preferences
 const { tags, events } = ledger
 const { tagModalOpen, tagInput, editingTagId, editingTagName, openTagModal, closeTagModal, startTagEdit, cancelTagEdit, submitTag, saveTag, removeTag } = tagActions
@@ -49,12 +57,26 @@ const resetHours = Array.from({ length: 13 }, (_, hour) => ({ value: hour, label
         <label class="switch">Ẩn số dư<input type="checkbox" :checked="balancesHidden" @change="toggleBalances"></label>
       </section>
       <section class="card stack">
+        <b>Cảnh báo chi tiêu</b>
+        <p class="muted">Báo ngay khi tổng chi vượt ngưỡng. Để trống để tắt ({{ moneyUnit === 'k' ? 'nghìn đồng' : 'đồng' }}).</p>
+        <label class="field">Ngưỡng chi mỗi ngày<input class="input" type="text" inputmode="decimal" placeholder="Ví dụ: 500" :value="limitText(spendAlert.daily)" @change="changeLimit('daily', $event)"></label>
+        <label class="field">Ngưỡng chi mỗi tháng<input class="input" type="text" inputmode="decimal" placeholder="Ví dụ: 10000" :value="limitText(spendAlert.monthly)" @change="changeLimit('monthly', $event)"></label>
+      </section>
+      <section class="card stack">
+        <b>Ẩn số tiền từng mục</b>
+        <p class="muted">Số tổng gộp nhiều mục cũng được ẩn theo để không suy ngược ra được.</p>
+        <label v-for="account in accountTypes" :key="account.value" class="switch">{{ account.label }}<input type="checkbox" :checked="preferences.hiddenItems.value.includes(accountKey(account.value))" @change="preferences.toggleHidden(accountKey(account.value))"></label>
+        <label v-for="debt in debtActions.debts.value" :key="debt.id" class="switch">{{ debt.debt_type === 'lent' ? 'Cho vay' : 'Nợ' }} · {{ debt.name }}<input type="checkbox" :checked="preferences.hiddenItems.value.includes(debtKey(debt.id))" @change="preferences.toggleHidden(debtKey(debt.id))"></label>
+      </section>
+      <section class="card stack">
         <label class="field">Múi giờ<select class="input" :value="followsSystemTimeZone ? '' : dayResetTimeZone" @change="setDayResetTimeZone($event.target.value)"><option value="">Theo hệ thống ({{ systemTimeZone }})</option><option v-for="[value, label] in zoneOptions" :key="value" :value="value">{{ label }}</option></select></label>
         <label class="field">Giờ reset thu nhập ngày<select class="input" :value="dayResetHour" @change="setDayResetHour($event.target.value)"><option v-for="hour in resetHours" :key="hour.value" :value="hour.value">{{ hour.label }}</option></select></label>
         <p class="muted">Khoản ghi trước giờ reset được tính cho ngày hôm trước.</p>
       </section>
       <button type="button" class="card nav-card" @click="openTagModal"><CategoryIcon icon="bag" color="#cf4a82" /><span class="row-main"><b>Quản lý thẻ</b><span class="muted">{{ tags.length }} thẻ</span></span><Icon name="right" :size="20" /></button>
       <button type="button" class="card nav-card" @click="openEvents"><CategoryIcon icon="flag" color="#4f63c8" /><span class="row-main"><b>Sự kiện</b><span class="muted">{{ events.length }} sự kiện</span></span><Icon name="right" :size="20" /></button>
+      <ReminderCard />
+      <DataExchange />
       <LocalData v-if="localMode" />
       <SyncData v-else />
     </main>

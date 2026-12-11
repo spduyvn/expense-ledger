@@ -31,6 +31,12 @@ const entryRow = ({ args, ids, at }) => ({
 })
 
 const senders = {
+  updateEntry: ({ args }) => send(table('entries').update(args.changes).eq('id', args.id)),
+  importEntries: async ({ args }) => {
+    for (let from = 0; from < args.rows.length; from += 500) await send(insertOnce('entries', args.rows.slice(from, from + 500)))
+  },
+  saveBudget: ({ args, ids }) => send(table('budgets').upsert({ id: args.id ?? ids[0], tag: args.tag, monthly_amount: args.amount }, { onConflict: 'user_id,tag' })),
+  deleteBudget: ({ args }) => send(table('budgets').delete().eq('id', args.id)),
   deleteEntry: ({ args }) => send(table('entries').delete().eq('id', args.id)),
   addEvent: ({ args, ids, at }) => send(insertOnce('events', { id: ids[0], name: args.name, start_date: args.startDate, end_date: args.endDate, note: args.note ?? null, created_at: at })),
   deleteEvent: ({ args }) => send(table('events').delete().eq('id', args.id)),
@@ -65,8 +71,9 @@ const senders = {
 export const checkServer = () => send(table('applied_ops').select('op_id').limit(1))
 
 async function pull() {
-  const [entries, tags, events, debts] = await Promise.all([api.fetchEntries(), api.fetchTags(), api.fetchEvents(), api.fetchDebtData()])
-  return { entries, tags, events, debtAccounts: debts.accounts, debtEntries: debts.entries, debtPlans: debts.plans }
+  // Bảng budgets là migration mới: chưa chạy SQL thì coi như chưa có ngân sách, không chặn đồng bộ.
+  const [entries, tags, events, debts, budgets] = await Promise.all([api.fetchEntries(), api.fetchTags(), api.fetchEvents(), api.fetchDebtData(), api.fetchBudgets().catch(() => [])])
+  return { entries, tags, events, debtAccounts: debts.accounts, debtEntries: debts.entries, debtPlans: debts.plans, budgets }
 }
 
 /** Tải toàn bộ dữ liệu trên máy lên tài khoản, giữ nguyên ID. Chạy lại được nếu đứt giữa chừng. */
@@ -79,6 +86,8 @@ export async function uploadData(data) {
     ['events', data.events], ['tags', withoutId(data.tags), 'user_id,name'], ['entries', data.entries],
     ['debt_accounts', data.debtAccounts], ['debt_entries', data.debtEntries], ['debt_month_plans', withoutId(data.debtPlans), 'debt_id,month']
   ]
+  // Ngân sách chỉ tải lên khi database đã có bảng budgets.
+  if ((data.budgets || []).length) steps.push(['budgets', withoutId(data.budgets), 'user_id,tag'])
   for (const [name, rows, onConflict] of steps) {
     for (let from = 0; from < rows.length; from += 500) {
       await send(insertOnce(name, strip(rows.slice(from, from + 500)), onConflict))

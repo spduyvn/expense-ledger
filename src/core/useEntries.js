@@ -1,11 +1,12 @@
-import { ref } from 'vue'
-import { parseMoney, parseSignedMoney, toMoneyInput } from '../utils/money'
-import { addEntry, deleteEntry } from './repository'
+import { computed, ref } from 'vue'
+import { parseSignedMoney, toMoneyInput } from '../utils/money'
+import { frequentEntries, parseQuickEntry, suggestTag } from '../utils/quickEntry'
+import { addEntry, deleteEntry, updateEntry } from './repository'
 
 /** Ghi giao dịch, chuyển tiền, điều chỉnh số dư và xoá giao dịch. onSaved chạy sau khi ghi thành công. */
 export function useEntries({ ledger, notifications, preferences, onSaved = () => {} }) {
   const { entries, balancesByAccount } = ledger
-  const { error, notifyError, notifySuccess, setActionLoading } = notifications
+  const { error, actionLoading, notifyError, notifySuccess, setActionLoading } = notifications
   const { moneyUnit } = preferences
 
   const input = ref('')
@@ -20,15 +21,21 @@ export function useEntries({ ledger, notifications, preferences, onSaved = () =>
   const balanceInput = ref('')
   const savingBalance = ref(false)
   const confirmingEntry = ref(null)
+  const editingEntry = ref(null)
 
   async function submit() {
     const raw = input.value.trim()
     if (!raw) return
-    const amount = parseMoney(raw, moneyUnit.value)
-    if (!amount) {
-      notifyError('Nhập số dạng -25000 hoặc +30000')
+    // Nhập nhanh: "50k cà phê", "+30k lương"... Dấu +/− đổi hướng, phần chữ thành ghi chú nếu ô ghi chú trống.
+    const quick = parseQuickEntry(raw, moneyUnit.value)
+    if (!quick) {
+      notifyError('Nhập số tiền, ví dụ 50k hoặc 50k cà phê')
       return
     }
+    const amount = quick.amount
+    const direction = quick.direction ?? entryDirection.value
+    const entryNote = note.value.trim() || quick.note
+    const entryTag = selectedTag.value || suggestTag(entryNote, entries.value)
     if (!selectedAccountType.value) {
       notifyError('Chọn nguồn tiền trước khi ghi sổ')
       return
@@ -42,7 +49,7 @@ export function useEntries({ ledger, notifications, preferences, onSaved = () =>
     try {
       if (transferMode.value) {
         const transferId = crypto.randomUUID()
-        const transferNote = note.value.trim() || 'Chuyển tiền'
+        const transferNote = entryNote || 'Chuyển tiền'
         const source = await addEntry(-amount, `${transferNote} (đi)`, selectedAccountType.value, null, 'transfer', false, null, null, transferId)
         try {
           const destination = await addEntry(amount, `${transferNote} (đến)`, transferAccountType.value, null, 'transfer', false, null, null, transferId)
@@ -52,7 +59,7 @@ export function useEntries({ ledger, notifications, preferences, onSaved = () =>
           throw destinationError
         }
       } else {
-        const created = await addEntry(amount * entryDirection.value, note.value.trim() || null, selectedAccountType.value, selectedTag.value, 'transaction', countsTowardDaily.value)
+        const created = await addEntry(amount * direction, entryNote || null, selectedAccountType.value, entryTag, 'transaction', countsTowardDaily.value)
         entries.value = [created, ...entries.value]
       }
       notifySuccess(transferMode.value ? 'Đã chuyển tiền' : 'Đã ghi sổ')
@@ -68,6 +75,48 @@ export function useEntries({ ledger, notifications, preferences, onSaved = () =>
       notifyError('Không lưu được. Thử lại.')
     } finally {
       setActionLoading('entry', false)
+    }
+  }
+
+  const frequentSuggestions = computed(() => frequentEntries(entries.value))
+
+  function applySuggestion(suggestion) {
+    input.value = toMoneyInput(suggestion.amount, moneyUnit.value)
+    note.value = suggestion.note
+    entryDirection.value = suggestion.direction
+    selectedTag.value = suggestion.tag
+    selectedAccountType.value = suggestion.account_type
+    transferMode.value = false
+    countsTowardDaily.value = true
+  }
+
+  // Chỉ sửa được giao dịch thường độc lập. Điều chỉnh số dư, chuyển tiền, giao dịch sự kiện
+  // và giao dịch gắn khoản nợ có số liệu liên kết nên phải xoá và ghi lại.
+  function isEditableEntry(entry) {
+    return Boolean(entry) && entry.entry_type === 'transaction' && !entry.event_id && !ledger.debtLedgerEntryIds.value.has(entry.id)
+  }
+
+  function startEdit(entry) {
+    if (isEditableEntry(entry)) editingEntry.value = entry
+  }
+
+  function closeEdit() {
+    if (!actionLoading.value['edit-entry']) editingEntry.value = null
+  }
+
+  async function saveEdit(changes) {
+    const entry = editingEntry.value
+    if (!entry) return
+    setActionLoading('edit-entry', true)
+    try {
+      const updated = await updateEntry(entry.id, changes)
+      entries.value = entries.value.map((item) => item.id === entry.id ? { ...item, ...changes, ...updated } : item)
+      editingEntry.value = null
+      notifySuccess('Đã cập nhật giao dịch')
+    } catch (e) {
+      notifyError('Không lưu được thay đổi. Thử lại.')
+    } finally {
+      setActionLoading('edit-entry', false)
     }
   }
 
@@ -153,7 +202,8 @@ export function useEntries({ ledger, notifications, preferences, onSaved = () =>
 
   return {
     input, note, selectedAccountType, selectedTag, entryDirection, countsTowardDaily, transferMode, transferAccountType,
-    editingBalance, balanceInput, savingBalance, confirmingEntry,
+    editingBalance, balanceInput, savingBalance, confirmingEntry, editingEntry, frequentSuggestions,
+    isEditableEntry, startEdit, closeEdit, saveEdit, applySuggestion,
     submit, startBalanceEdit, cancelBalanceEdit, saveBalance, cancelRemove, confirmRemove
   }
 }

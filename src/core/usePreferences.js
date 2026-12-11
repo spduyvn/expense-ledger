@@ -1,12 +1,15 @@
 import { computed, ref, watch } from 'vue'
 import { browserTimeZone, dateKey, formatDate, ledgerDateKey } from '../utils/date'
 import { formatMoney } from '../utils/money'
+import { isGroupHidden, isKeyHidden, parseHidden, toggleHiddenKey } from '../utils/hiddenItems'
 
 export const textSizes = [{ value: 'sm', label: 'Nhỏ' }, { value: 'md', label: 'Vừa' }, { value: 'lg', label: 'Lớn' }]
 
 /** Lựa chọn hiển thị lưu trên thiết bị, cùng các hàm định dạng phụ thuộc vào chúng. */
 export function usePreferences() {
   const balancesHidden = ref(false)
+  // Các mục (ví, khoản nợ) được ẩn riêng; xem utils/hiddenItems.js.
+  const hiddenItems = ref([])
   const theme = ref('system')
   const darkQuery = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-color-scheme: dark)') : null
   const systemDark = ref(Boolean(darkQuery?.matches))
@@ -31,6 +34,7 @@ export function usePreferences() {
   function loadPreferences() {
     try {
       balancesHidden.value = localStorage.getItem('dmoney-balances-hidden') === 'true'
+      hiddenItems.value = parseHidden(localStorage.getItem('dmoney-hidden-items'))
       // Giữ lựa chọn cũ: khoá riêng của Android, hoặc giao diện "Đêm neon" trên web.
       const savedTheme = localStorage.getItem('dmoney-theme') || localStorage.getItem('dmoney-mobile-theme')
       if (['system', 'light', 'dark'].includes(savedTheme)) theme.value = savedTheme
@@ -63,6 +67,18 @@ export function usePreferences() {
   function toggleBalances() {
     balancesHidden.value = !balancesHidden.value
     savePreference('dmoney-balances-hidden', String(balancesHidden.value))
+  }
+
+  const isHidden = (key) => isKeyHidden(hiddenItems.value, balancesHidden.value, key)
+  const isGroupMasked = (prefix) => isGroupHidden(hiddenItems.value, balancesHidden.value, prefix)
+
+  function setHiddenItems(list) {
+    hiddenItems.value = list
+    savePreference('dmoney-hidden-items', JSON.stringify(list))
+  }
+
+  function toggleHidden(key) {
+    setHiddenItems(toggleHiddenKey(hiddenItems.value, key))
   }
 
   function setTheme(value) {
@@ -128,7 +144,7 @@ export function usePreferences() {
   }
 
   return {
-    balancesHidden, theme, isDark, dayResetTimeZone, followsSystemTimeZone, dayResetHour, moneyUnit, textSize, currentDate,
+    balancesHidden, hiddenItems, isHidden, isGroupMasked, toggleHidden, setHiddenItems, theme, isDark, dayResetTimeZone, followsSystemTimeZone, dayResetHour, moneyUnit, textSize, currentDate,
     loadPreferences, toggleBalances, setTheme, setDayResetTimeZone, setDayResetHour, setMoneyUnit, setTextSize,
     fmt, utcDateKey, calendarDateKey, isSameUtcDay, fmtTime
   }

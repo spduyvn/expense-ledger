@@ -54,5 +54,6 @@ const cashflowMax = computed(() => Math.max(1, ...props.report.dailyCashflow.fla
       </div>
       <details class="cashflow-table"><summary>Xem bảng số liệu</summary><div class="cashflow-table-scroll"><table><caption class="sr-only">Dòng tiền theo từng ngày của {{ monthLabel }}</caption><thead><tr><th scope="col">Ngày</th><th scope="col">Thu</th><th scope="col">Chi</th><th scope="col">Dòng tiền</th></tr></thead><tbody><tr v-for="day in report.dailyCashflow" :key="day.key"><th scope="row">{{ day.day }}</th><td>+{{ formatAmount(day.income) }}</td><td>−{{ formatAmount(day.expense) }}</td><td :class="day.net < 0 ? 'neg' : 'pos'">{{ day.net < 0 ? '−' : '+' }}{{ formatAmount(Math.abs(day.net)) }}</td></tr></tbody></table></div></details>
     </section>
+    <slot />
   </section>
 </template>

@@ -139,3 +139,46 @@ test('file sao lưu sai bị từ chối', () => {
   const orphan = { ...empty, debtPlans: [{ id: 'p', debt_id: 'x', month: '2027-01-01', planned_amount: 1 }] }
   assert.throws(() => parseBackup(createBackup(orphan)), /bị hỏng/)
 })
+
+test('sửa giao dịch thường nhưng không sửa điều chỉnh hay giao dịch gắn nợ', async () => {
+  const { backend } = setup()
+  const entry = await backend.addEntry(-45000, 'phở', 'cash', null)
+  const adjustment = await backend.addEntry(5000, 'Điều chỉnh số dư', 'cash', null, 'adjustment')
+  const updated = await backend.updateEntry(entry.id, { amount: -50000, note: 'phở bò', tag: 'Ăn uống', account_type: 'bank', created_at: '2026-12-01T05:00:00.000Z' })
+  assert.deepEqual([updated.amount, updated.note, updated.tag, updated.account_type, updated.created_at], [-50000, 'phở bò', 'Ăn uống', 'bank', '2026-12-01T05:00:00.000Z'])
+  assert.equal((await backend.fetchEntries()).find((item) => item.id === entry.id).amount, -50000)
+  await assert.rejects(backend.updateEntry(adjustment.id, { amount: 1 }))
+  await assert.rejects(backend.updateEntry(entry.id, { amount: 0 }))
+  await assert.rejects(backend.updateEntry('khong-co', { amount: -1 }))
+  const debtId = await backend.createDebtAccount('Bạn A', null, 100000, [], 'lent', null)
+  const lentEntry = (await backend.fetchEntries()).find((item) => item.note === 'Cho vay: Bạn A')
+  assert.ok(debtId === undefined || debtId)
+  await assert.rejects(backend.updateEntry(lentEntry.id, { amount: -1 }))
+})
+
+test('nhập giao dịch bỏ qua ID đã có', async () => {
+  const { backend } = setup()
+  const row = { id: 'x1', amount: -1000, account_type: 'cash', entry_type: 'transaction', created_at: '2026-12-01T00:00:00.000Z', note: 'a' }
+  await backend.importEntries([row, { ...row, id: 'x2', amount: 2000 }])
+  await backend.importEntries([row])
+  const entries = await backend.fetchEntries()
+  assert.equal(entries.length, 2)
+  assert.equal(entries.find((item) => item.id === 'x1').counts_toward_daily, true)
+  await assert.rejects(backend.importEntries([{ ...row, id: 'x3', account_type: 'crypto' }]))
+})
+
+test('ngân sách được tạo, cập nhật theo thẻ, xoá và vào file sao lưu', async () => {
+  const { backend } = setup()
+  assert.deepEqual(await backend.fetchBudgets(), [])
+  await backend.saveBudget('Ăn uống', 2000000)
+  await backend.saveBudget('Ăn uống', 2500000)
+  await backend.saveBudget('Di chuyển', 500000)
+  let budgets = await backend.fetchBudgets()
+  assert.deepEqual(budgets.map((item) => [item.tag, item.monthly_amount]), [['Ăn uống', 2500000], ['Di chuyển', 500000]])
+  await assert.rejects(backend.saveBudget('Ăn uống', 0))
+  const restored = parseBackup(createBackup(await backend.exportData())).data
+  assert.equal(restored.budgets.length, 2)
+  await backend.deleteBudget(budgets[1].id)
+  budgets = await backend.fetchBudgets()
+  assert.deepEqual(budgets.map((item) => item.tag), ['Ăn uống'])
+})

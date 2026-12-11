@@ -1,9 +1,11 @@
 <script setup>
 import Icon from './Icon.vue'
 import { accountIcons } from '../utils/category'
+import { accountKey, isGroupHidden, isKeyHidden } from '../utils/hiddenItems'
 
-defineProps({
+const props = defineProps({
   balancesHidden: { type: Boolean, required: true },
+  hiddenItems: { type: Array, default: () => [] },
   currentBalance: { type: Number, required: true },
   balancesByAccount: { type: Object, required: true },
   balanceAccountTypes: { type: Array, required: true },
@@ -11,6 +13,10 @@ defineProps({
 })
 
 defineEmits(['toggle-balances', 'start-balance-edit'])
+
+// Tổng số dư lộ ra số dư từng ví, nên ẩn khi bất kỳ ví nào bị ẩn.
+const totalHidden = () => isGroupHidden(props.hiddenItems, props.balancesHidden, 'account:')
+const accountHidden = (type) => isKeyHidden(props.hiddenItems, props.balancesHidden, accountKey(type))
 </script>
 
 <template>
@@ -22,11 +28,11 @@ defineEmits(['toggle-balances', 'start-balance-edit'])
         <button type="button" aria-label="Điều chỉnh số dư" title="Điều chỉnh số dư" @click="$emit('start-balance-edit')"><Icon name="pencil" :size="20" /></button>
       </span>
     </div>
-    <strong class="hero-total" :class="{ masked: balancesHidden }">{{ balancesHidden ? '••••••' : formatAmount(currentBalance) }} <small>₫</small></strong>
+    <strong class="hero-total" :class="{ masked: totalHidden() }">{{ totalHidden() ? '••••••' : formatAmount(currentBalance) }} <small>₫</small></strong>
     <div class="hero-accounts">
-      <div v-for="account in balanceAccountTypes" :key="account.value" class="hero-account" :aria-label="balancesHidden ? `${account.label}: số dư đang được ẩn` : `${account.label}: ${formatAmount(balancesByAccount[account.value])} đồng`">
+      <div v-for="account in balanceAccountTypes" :key="account.value" class="hero-account" :aria-label="accountHidden(account.value) ? `${account.label}: số dư đang được ẩn` : `${account.label}: ${formatAmount(balancesByAccount[account.value])} đồng`">
         <span><Icon :name="accountIcons[account.value]" :size="16" />{{ account.label }}</span>
-        <strong :class="{ masked: balancesHidden }">{{ balancesHidden ? '••••' : formatAmount(balancesByAccount[account.value]) }}</strong>
+        <strong :class="{ masked: accountHidden(account.value) }">{{ accountHidden(account.value) ? '••••' : formatAmount(balancesByAccount[account.value]) }}</strong>
       </div>
     </div>
   </div>

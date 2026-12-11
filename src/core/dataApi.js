@@ -5,6 +5,10 @@ import * as ledger from '../utils/localLedger.js'
 export const operations = {
   addEntry: (data, args, deps) => ledger.addEntry(data, args, deps),
   deleteEntry: (data, { id }) => ledger.deleteEntry(data, id),
+  updateEntry: (data, args) => ledger.updateEntry(data, args),
+  importEntries: (data, args) => ledger.importEntries(data, args),
+  saveBudget: (data, args, deps) => ledger.saveBudget(data, args, deps),
+  deleteBudget: (data, args) => ledger.deleteBudget(data, args),
   addEvent: (data, args, deps) => ledger.addEvent(data, args, deps),
   deleteEvent: (data, { id }) => ledger.deleteEvent(data, id),
   addTags: (data, { names }, deps) => ledger.addTags(data, names, deps),
@@ -29,10 +33,15 @@ export function dataApi({ read, write }) {
     fetchEvents: () => read(ledger.listEvents),
     fetchTags: () => read(ledger.listTags),
     fetchDebtData: () => read(ledger.listDebtData),
+    fetchBudgets: () => read(ledger.listBudgets),
 
     addEntry: (amount, note, accountType, tag, entryType, countsTowardDaily, eventId, createdAt, transferId) =>
       send('addEntry', { amount, note, accountType, tag, entryType, countsTowardDaily, eventId: eventId ?? undefined, createdAt: createdAt ?? undefined, transferId: transferId ?? undefined }),
     deleteEntry: (id) => send('deleteEntry', { id }),
+    updateEntry: (id, changes) => send('updateEntry', { id, changes }),
+    importEntries: (rows) => send('importEntries', { rows }),
+    saveBudget: (tag, amount, id) => send('saveBudget', { tag, amount, id: id ?? undefined }),
+    deleteBudget: (id) => send('deleteBudget', { id }),
     addEvent: (name, startDate, endDate, note) => send('addEvent', { name, startDate, endDate, note }),
     deleteEvent: (id) => send('deleteEvent', { id }),
     addTags: (names) => send('addTags', { names }),

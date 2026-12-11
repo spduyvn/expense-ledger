@@ -66,3 +66,25 @@
 /* Ba cỡ chữ: 15px, 16px (mặc định), 18px khi trình duyệt để cỡ gốc 16px. */
 :root[data-text-size='sm'] { font-size: 93.75%; }
 :root[data-text-size='lg'] { font-size: 112.5%; }
+
+/* Biểu đồ xu hướng (TrendChart.vue), dùng cho cả web và Android. */
+.trend { display: grid; gap: var(--space-2); }
+.trend-summary { margin: 0; font-weight: 600; }
+.trend-note { margin: 0; color: var(--muted); font-size: var(--fs-caption); }
+.trend-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-2); align-items: end; height: 8.5rem; padding-top: var(--space-2); border-bottom: 1px solid var(--line); }
+.trend-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: var(--space-1); }
+.trend-pair { display: flex; align-items: flex-end; justify-content: center; gap: 3px; flex: 1; width: 100%; }
+.trend-bar { display: block; width: 35%; max-width: 1.25rem; min-height: 2px; border-radius: 3px 3px 0 0; }
+.trend-month { color: var(--muted); font-size: var(--fs-caption); }
+.trend-legend { display: flex; gap: var(--space-3); color: var(--muted); font-size: var(--fs-caption); }
+.trend-legend span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.trend-legend i { width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+.income-bar, .trend-legend .income-dot { background: var(--green); }
+.expense-bar, .trend-legend .expense-dot { background: var(--red); }
+.trend-table { width: 100%; border-collapse: collapse; font-size: var(--fs-caption); }
+.trend-table th, .trend-table td { padding: var(--space-1) 0; text-align: right; border-top: 1px solid var(--line); font-weight: 400; }
+.trend-table th:first-child { text-align: left; color: var(--muted); }
+.trend-sub { margin: var(--space-2) 0 0; font-size: var(--fs-sm); }
+.trend-changes { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.trend-changes li { display: flex; justify-content: space-between; gap: var(--space-3); }
+.trend .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

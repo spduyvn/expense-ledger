@@ -1,12 +1,18 @@
 <script setup>
-defineProps({
+import { debtKey, isGroupHidden, isKeyHidden } from '../utils/hiddenItems'
+
+const props = defineProps({
   open: Boolean,
   schedule: { type: Array, required: true },
   balancesHidden: Boolean,
+  hiddenItems: { type: Array, default: () => [] },
   formatAmount: { type: Function, required: true }
 })
 
 defineEmits(['close'])
+
+const totalHidden = () => isGroupHidden(props.hiddenItems, props.balancesHidden, 'debt:')
+const itemHidden = (id) => isKeyHidden(props.hiddenItems, props.balancesHidden, debtKey(id))
 
 function monthLabel(month) {
   const [year, value] = month.split('-')
@@ -30,11 +36,11 @@ function monthLabel(month) {
         <section v-for="month in schedule" :key="month.key" class="debt-schedule-month">
           <div class="debt-schedule-month-heading">
             <strong>{{ monthLabel(month.key) }}</strong>
-            <strong :class="{ masked: balancesHidden }">{{ balancesHidden ? '••••••' : formatAmount(month.total) }} ₫</strong>
+            <strong :class="{ masked: totalHidden() }">{{ totalHidden() ? '••••••' : formatAmount(month.total) }} ₫</strong>
           </div>
           <div v-for="item in month.items" :key="`${month.key}-${item.debtId}`" class="debt-schedule-item">
             <span>{{ item.name }}</span>
-            <strong :class="{ masked: balancesHidden }">{{ balancesHidden ? '••••••' : formatAmount(item.amount) }} ₫</strong>
+            <strong :class="{ masked: itemHidden(item.debtId) }">{{ itemHidden(item.debtId) ? '••••••' : formatAmount(item.amount) }} ₫</strong>
           </div>
         </section>
       </div>
