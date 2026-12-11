@@ -8,8 +8,9 @@ import { displayAmount, pressKey } from '../logic'
 import Icon from '../../components/Icon.vue'
 
 const { overlay, preferences, ledger, entryActions, notifications } = useApp()
-const { moneyUnit } = preferences
+const { moneyUnit, fmt } = preferences
 const { tags } = ledger
+const { frequentSuggestions, applySuggestion } = entryActions
 const { input, note, selectedAccountType, selectedTag, entryDirection, countsTowardDaily, transferMode, transferAccountType, submit } = entryActions
 const { actionLoading } = notifications
 const typingNote = ref(false)
@@ -58,6 +59,7 @@ onUnmounted(() => {
     <main class="screen add-screen">
       <div class="segmented" role="group" aria-label="Loại giao dịch"><button v-for="kind in kinds" :key="kind.label" type="button" :class="{ on: kindOn(kind) }" :aria-pressed="kindOn(kind)" @click="pickKind(kind)">{{ kind.label }}</button></div>
       <p class="amount-display" :class="color" aria-live="polite">{{ sign }}{{ displayAmount(input, moneyUnit) }}</p>
+      <div v-if="frequentSuggestions.length && !transferMode" class="chips scroll" role="group" aria-label="Giao dịch hay dùng"><button v-for="suggestion in frequentSuggestions" :key="suggestion.note" type="button" class="chip" @click="applySuggestion(suggestion)">{{ suggestion.note }} · {{ fmt(suggestion.amount) }}</button></div>
       <p v-if="transferMode" class="muted">Từ</p>
       <div class="segmented accounts-pick" role="group" aria-label="Nguồn tiền"><button v-for="account in accountTypes" :key="account.value" type="button" :class="{ on: selectedAccountType === account.value }" :aria-pressed="selectedAccountType === account.value" @click="selectedAccountType = account.value"><Icon :name="accountIcons[account.value]" :size="18" />{{ account.label }}</button></div>
       <template v-if="transferMode">

@@ -4,6 +4,7 @@ import { useApp } from '../app'
 import Icon from '../../components/Icon.vue'
 import CategoryIcon from '../../components/CategoryIcon.vue'
 import DonutChart from '../../components/DonutChart.vue'
+import BudgetCard from '../components/BudgetCard.vue'
 import { categoryStyle } from '../../utils/category'
 
 const { preferences, report } = useApp()
@@ -54,6 +55,8 @@ const breakdown = computed(() => (kind.value === 'expense' ? monthlyReport.value
         </div>
       </template>
     </section>
+
+    <BudgetCard />
 
     <section class="card stack">
       <div><b>Dòng tiền theo ngày</b><p class="muted">{{ day ? `Ngày ${day.day}: thu ${fmt(day.income)} · chi ${fmt(day.expense)}` : 'Chạm vào cột để xem số. Xanh là thu, cam là chi.' }}</p></div>

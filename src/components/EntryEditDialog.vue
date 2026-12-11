@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { parseMoney, toMoneyInput } from '../utils/money'
-import { zonedDateTimeParts, zonedDateTimeToIso } from '../utils/date'
+import { entryToForm, formToChanges } from '../utils/entryEdit'
 
 const props = defineProps({
   entry: { type: Object, required: true },
@@ -14,40 +13,24 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'save'])
 
-const initialParts = zonedDateTimeParts(props.entry.created_at, props.timeZone)
-const direction = ref(Number(props.entry.amount) < 0 ? -1 : 1)
-const amountText = ref(toMoneyInput(Math.abs(Number(props.entry.amount)), props.moneyUnit))
-const note = ref(props.entry.note || '')
-const accountType = ref(props.entry.account_type || 'cash')
-const tag = ref(props.entry.tag || null)
-const countsTowardDaily = ref(props.entry.counts_toward_daily !== false)
-const dateText = ref(initialParts.date)
-const timeText = ref(initialParts.time)
+const initial = entryToForm(props.entry, props.moneyUnit, props.timeZone)
+const direction = ref(initial.direction)
+const amountText = ref(initial.amountText)
+const note = ref(initial.note)
+const accountType = ref(initial.accountType)
+const tag = ref(initial.tag)
+const countsTowardDaily = ref(initial.countsTowardDaily)
+const dateText = ref(initial.date)
+const timeText = ref(initial.time)
 const formError = ref('')
 
 function submit() {
-  const amount = parseMoney(amountText.value, props.moneyUnit)
-  if (!amount) {
-    formError.value = 'Nhập số tiền hợp lệ'
-    return
-  }
-  if (!dateText.value || !timeText.value) {
-    formError.value = 'Chọn ngày và giờ giao dịch'
-    return
-  }
-  const changes = {
-    amount: amount * direction.value,
-    note: note.value.trim() || null,
-    account_type: accountType.value,
-    tag: tag.value,
-    counts_toward_daily: countsTowardDaily.value
-  }
-  // Chỉ đổi thời gian khi người dùng sửa ngày/giờ, để giữ nguyên giây của giao dịch gốc.
-  if (dateText.value !== initialParts.date || timeText.value !== initialParts.time) {
-    changes.created_at = zonedDateTimeToIso(dateText.value, timeText.value, props.timeZone)
-  }
-  formError.value = ''
-  emit('save', changes)
+  const result = formToChanges({
+    direction: direction.value, amountText: amountText.value, note: note.value, accountType: accountType.value,
+    tag: tag.value, countsTowardDaily: countsTowardDaily.value, date: dateText.value, time: timeText.value
+  }, initial, props.moneyUnit, props.timeZone)
+  formError.value = result.error || ''
+  if (result.changes) emit('save', result.changes)
 }
 </script>
 

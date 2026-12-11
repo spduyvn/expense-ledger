@@ -6,6 +6,7 @@ import { useApp, useBackHandler } from '../app'
 import Icon from '../../components/Icon.vue'
 import LocalData from '../components/LocalData.vue'
 import SyncData from '../components/SyncData.vue'
+import DataExchange from '../components/DataExchange.vue'
 import Sheet from '../components/Sheet.vue'
 import CategoryIcon from '../../components/CategoryIcon.vue'
 import { categoryStyle } from '../../utils/category'
@@ -55,6 +56,7 @@ const resetHours = Array.from({ length: 13 }, (_, hour) => ({ value: hour, label
       </section>
       <button type="button" class="card nav-card" @click="openTagModal"><CategoryIcon icon="bag" color="#cf4a82" /><span class="row-main"><b>Quản lý thẻ</b><span class="muted">{{ tags.length }} thẻ</span></span><Icon name="right" :size="20" /></button>
       <button type="button" class="card nav-card" @click="openEvents"><CategoryIcon icon="flag" color="#4f63c8" /><span class="row-main"><b>Sự kiện</b><span class="muted">{{ events.length }} sự kiện</span></span><Icon name="right" :size="20" /></button>
+      <DataExchange />
       <LocalData v-if="localMode" />
       <SyncData v-else />
     </main>

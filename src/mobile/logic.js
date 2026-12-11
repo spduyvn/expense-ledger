@@ -60,13 +60,14 @@ const operationNames = {
   addEntry: 'Ghi giao dịch', deleteEntry: 'Xoá giao dịch', addEvent: 'Tạo sự kiện', deleteEvent: 'Xoá sự kiện',
   addTags: 'Thêm thẻ', updateTag: 'Đổi tên thẻ', deleteTag: 'Xoá thẻ', createDebtAccount: 'Tạo khoản nợ',
   addDebtIncrease: 'Ghi phát sinh nợ', payDebt: 'Thanh toán nợ', updateDebtAccount: 'Sửa khoản nợ',
-  deleteDebtAccount: 'Xoá khoản nợ', saveDebtPlan: 'Lưu lịch trả', deleteDebtPlan: 'Xoá lịch trả'
+  deleteDebtAccount: 'Xoá khoản nợ', saveDebtPlan: 'Lưu lịch trả', deleteDebtPlan: 'Xoá lịch trả',
+  updateEntry: 'Sửa giao dịch', importEntries: 'Nhập giao dịch', saveBudget: 'Lưu ngân sách', deleteBudget: 'Xoá ngân sách'
 }
 
 /** Mô tả thao tác bị server từ chối để người dùng quyết định giữ hay bỏ. */
 export function describeOperation({ name, args }, fmt) {
   const amount = args.amount ?? args.openingAmount
-  const subject = args.name ?? args.note ?? args.names?.join(', ')
+  const subject = args.name ?? args.note ?? args.tag ?? args.names?.join(', ') ?? (args.rows && `${args.rows.length} giao dịch`)
   return [operationNames[name] || name, subject, amount === undefined ? null : fmt(amount)].filter(Boolean).join(' · ')
 }
 

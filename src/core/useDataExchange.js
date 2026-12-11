@@ -15,21 +15,21 @@ function downloadFile(filename, content, mime) {
 }
 
 /** Xuất giao dịch ra CSV, sao lưu JSON và nhập lại từ file (chỉ giao dịch độc lập, nhập lại không bị trùng). */
-export function useDataExchange({ ledger, notifications, preferences, confirm = (message) => window.confirm(message) }) {
+export function useDataExchange({ ledger, notifications, preferences, saveFile = downloadFile, confirm = (message) => window.confirm(message) }) {
   const { entries, tags, events, debtAccounts, debtEntries, debtPlans, debtLedgerEntryIds } = ledger
   const { notifyError, notifySuccess, setActionLoading } = notifications
 
-  function exportCsv() {
+  async function exportCsv() {
     // BOM để Excel đọc đúng tiếng Việt có dấu.
-    downloadFile(`dmoney-giao-dich-${preferences.utcDateKey()}.csv`, `\uFEFF${entriesToCsv(entries.value, debtLedgerEntryIds.value)}`, 'text/csv')
+    await saveFile(`dmoney-giao-dich-${preferences.utcDateKey()}.csv`, `\uFEFF${entriesToCsv(entries.value, debtLedgerEntryIds.value)}`, 'text/csv')
   }
 
-  function exportBackup() {
+  async function exportBackup() {
     const backup = buildBackup({
       entries: entries.value, tags: tags.value, events: events.value,
       debtAccounts: debtAccounts.value, debtEntries: debtEntries.value, debtPlans: debtPlans.value
     })
-    downloadFile(`dmoney-sao-luu-${preferences.utcDateKey()}.json`, JSON.stringify(backup, null, 2), 'application/json')
+    await saveFile(`dmoney-sao-luu-${preferences.utcDateKey()}.json`, JSON.stringify(backup, null, 2), 'application/json')
   }
 
   async function importFile(file) {
@@ -53,7 +53,7 @@ export function useDataExchange({ ledger, notifications, preferences, confirm = 
         skipped.event && `${skipped.event} thuộc sự kiện`,
         skipped.debt && `${skipped.debt} gắn khoản nợ`
       ].filter(Boolean).join(', ')
-      if (!confirm(`Nhập ${valid.length} giao dịch mới vào sổ?${details ? ` Bỏ qua: ${details}.` : ''}`)) return
+      if (!await confirm(`Nhập ${valid.length} giao dịch mới vào sổ?${details ? ` Bỏ qua: ${details}.` : ''}`)) return
 
       const normalize = (value) => String(value ?? '').toLocaleLowerCase('vi-VN').trim()
       const known = new Set(tags.value.map((tag) => normalize(tag.name)))

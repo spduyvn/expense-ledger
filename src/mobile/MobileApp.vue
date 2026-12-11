@@ -13,11 +13,15 @@ import { useDebts } from '../core/useDebts'
 import { useEvents } from '../core/useEvents'
 import { useHistory } from '../core/useHistory'
 import { useMonthlyReport } from '../core/useMonthlyReport'
+import { useBudgets } from '../core/useBudgets'
+import { useDataExchange } from '../core/useDataExchange'
 import { appKey, closeTopLayer } from './app'
 import { readMode, syncBackend } from './local'
+import { saveBackupFile } from './backupFile'
 import { switchingToSync } from './switching'
 import Icon from '../components/Icon.vue'
 import Sheet from './components/Sheet.vue'
+import EditEntrySheet from './components/EditEntrySheet.vue'
 import ToastStack from '../components/ToastStack.vue'
 import Overview from './screens/Overview.vue'
 import Entries from './screens/Entries.vue'
@@ -73,6 +77,20 @@ const stopSyncListeners = localMode ? [] : [
 ]
 const history = useHistory({ ledger, preferences, pageSize: 10 })
 const report = useMonthlyReport({ ledger, preferences })
+const budgetActions = useBudgets({ ledger, notifications, monthlyReport: report.monthlyReport, confirm: (message) => confirm(message, { title: 'Xoá ngân sách?', okLabel: 'Xoá' }) })
+const dataExchange = useDataExchange({
+  ledger,
+  notifications,
+  preferences,
+  confirm: (message) => confirm(message, { title: 'Nhập giao dịch?', okLabel: 'Nhập' }),
+  saveFile: async (name, content, mime) => {
+    try {
+      if (await saveBackupFile(name, content, mime)) notifications.notifySuccess('Đã lưu file')
+    } catch {
+      notifications.notifyError('Không lưu được file')
+    }
+  }
+})
 
 watch(preferences.isDark, (dark) => {
   if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
@@ -87,6 +105,11 @@ function openEvents() {
   overlay.value = 'events'
 }
 function closeEvents() { overlay.value = eventsReturnTo }
+
+function editEntry() {
+  entryActions.startEdit(detailEntry.value)
+  detailEntry.value = null
+}
 
 async function deleteEntry() {
   const entry = detailEntry.value
@@ -140,7 +163,7 @@ onUnmounted(() => {
 
 provide(appKey, {
   localMode, isLocalEnvironment, syncStatus, tab, overlay, today, openEntry, openEvents, closeEvents, confirm,
-  notifications, preferences, ledger, sessionState, entryActions, tagActions, debtActions, eventActions, history, report
+  notifications, preferences, ledger, sessionState, entryActions, tagActions, debtActions, eventActions, history, report, budgetActions, dataExchange
 })
 
 const { session, authLoading, localAuthError } = sessionState
@@ -174,9 +197,12 @@ const { fmt, fmtTime, calendarDateKey } = preferences
         <div class="line"><span class="muted">Nguồn tiền</span><span>{{ accountLabel(detailEntry.account_type) }}</span></div>
         <div v-if="detailEntry.tag" class="line"><span class="muted">Thẻ</span><span>{{ detailEntry.tag }}</span></div>
       </div>
+      <button v-if="entryActions.isEditableEntry(detailEntry)" type="button" class="btn block" @click="editEntry">Sửa giao dịch</button>
       <button type="button" class="btn danger block" @click="deleteEntry">Xoá giao dịch</button>
     </Sheet>
   </div>
+
+  <EditEntrySheet v-if="entryActions.editingEntry.value" :key="entryActions.editingEntry.value.id" />
 
   <Sheet v-if="confirmation" :title="confirmation.title" @close="answer(false)">
     <p>{{ confirmation.message }}</p>

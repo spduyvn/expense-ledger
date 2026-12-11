@@ -29,7 +29,7 @@ public class BackupFilePlugin extends Plugin {
     public void save(PluginCall call) {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("application/json");
+        intent.setType(call.getString("mime", "application/json"));
         intent.putExtra(Intent.EXTRA_TITLE, call.getString("name", "dmoney.json"));
         startActivityForResult(call, intent, "onTargetPicked");
     }

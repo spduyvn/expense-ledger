@@ -27,7 +27,7 @@ export function useBudgets({ ledger, notifications, monthlyReport, confirm = (me
   }
 
   async function removeBudget(item) {
-    if (!confirm(`Xoá ngân sách thẻ “${item.tag}”?`)) return
+    if (!await confirm(`Xoá ngân sách thẻ “${item.tag}”?`)) return
     setActionLoading('budget', true)
     try {
       await deleteBudget(item.id)
