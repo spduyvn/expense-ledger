@@ -18,6 +18,7 @@ import { useDataExchange } from '../core/useDataExchange'
 import { appKey, closeTopLayer } from './app'
 import { readMode, syncBackend } from './local'
 import { saveBackupFile } from './backupFile'
+import { useReminders } from './useReminders'
 import { switchingToSync } from './switching'
 import Icon from '../components/Icon.vue'
 import Sheet from './components/Sheet.vue'
@@ -77,6 +78,7 @@ const stopSyncListeners = localMode ? [] : [
 ]
 const history = useHistory({ ledger, preferences, pageSize: 10 })
 const report = useMonthlyReport({ ledger, preferences })
+const reminderActions = useReminders({ ledger, debts: debtActions.debts, preferences, notifications })
 const budgetActions = useBudgets({ ledger, notifications, monthlyReport: report.monthlyReport, confirm: (message) => confirm(message, { title: 'Xoá ngân sách?', okLabel: 'Xoá' }) })
 const dataExchange = useDataExchange({
   ledger,
@@ -138,6 +140,7 @@ onMounted(async () => {
       if (!isActive) return
       today.value = new Date()
       if (!sessionState.session.value) return
+      reminderActions.refresh()
       ledger.load()
       syncNow()
     }))
@@ -163,7 +166,7 @@ onUnmounted(() => {
 
 provide(appKey, {
   localMode, isLocalEnvironment, syncStatus, tab, overlay, today, openEntry, openEvents, closeEvents, confirm,
-  notifications, preferences, ledger, sessionState, entryActions, tagActions, debtActions, eventActions, history, report, budgetActions, dataExchange
+  notifications, preferences, ledger, sessionState, entryActions, tagActions, debtActions, eventActions, history, report, budgetActions, dataExchange, reminderActions
 })
 
 const { session, authLoading, localAuthError } = sessionState
