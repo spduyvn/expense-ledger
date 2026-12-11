@@ -619,3 +619,29 @@ begin
   delete from debt_accounts where id = p_debt_id and user_id = auth.uid();
 end;
 $$;
+
+-- Ngân sách chi tiêu hằng tháng theo thẻ. Có thể chạy lại an toàn.
+create table if not exists budgets (
+  id uuid primary key default gen_random_uuid(),
+  tag text not null,
+  monthly_amount numeric not null check (monthly_amount > 0),
+  user_id uuid not null default auth.uid() references auth.users(id),
+  created_at timestamptz not null default now(),
+  unique (user_id, tag)
+);
+
+alter table budgets enable row level security;
+
+drop policy if exists "Users can select their own budgets" on budgets;
+drop policy if exists "Users can insert their own budgets" on budgets;
+drop policy if exists "Users can update their own budgets" on budgets;
+drop policy if exists "Users can delete their own budgets" on budgets;
+
+create policy "Users can select their own budgets" on budgets
+  for select using (user_id = auth.uid());
+create policy "Users can insert their own budgets" on budgets
+  for insert with check (user_id = auth.uid());
+create policy "Users can update their own budgets" on budgets
+  for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "Users can delete their own budgets" on budgets
+  for delete using (user_id = auth.uid());

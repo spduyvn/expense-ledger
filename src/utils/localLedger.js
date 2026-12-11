@@ -6,7 +6,7 @@ const accountTypes = ['cash', 'bank', 'wallet']
 const entryTypes = ['transaction', 'adjustment', 'transfer']
 
 export function emptyData() {
-  return { entries: [], tags: [], events: [], debtAccounts: [], debtEntries: [], debtPlans: [] }
+  return { entries: [], tags: [], events: [], debtAccounts: [], debtEntries: [], debtPlans: [], budgets: [] }
 }
 
 const defaults = { newId: () => crypto.randomUUID(), now: () => new Date().toISOString() }
@@ -52,6 +52,48 @@ function removeEntries(data, ids) {
 
 export function deleteEntry(data, id) {
   removeEntries(data, new Set([id]))
+}
+
+const editableFields = ['amount', 'note', 'account_type', 'tag', 'counts_toward_daily', 'created_at']
+
+/** Sửa giao dịch thường độc lập; điều chỉnh, chuyển tiền, giao dịch sự kiện và khoản nợ phải xoá rồi ghi lại. */
+export function updateEntry(data, { id, changes }) {
+  const entry = data.entries.find((item) => item.id === id)
+  check(entry, 'Không tìm thấy giao dịch')
+  check(entry.entry_type === 'transaction' && !entry.event_id && !data.debtEntries.some((debt) => debt.ledger_entry_id === id), 'Giao dịch này không sửa được')
+  const next = { ...entry }
+  for (const field of editableFields) if (field in changes) next[field] = changes[field] === undefined ? null : changes[field]
+  check(Number.isFinite(next.amount) && next.amount !== 0, 'Số tiền không hợp lệ')
+  check(accountTypes.includes(next.account_type), 'Nguồn tiền không hợp lệ')
+  check(!Number.isNaN(Date.parse(next.created_at)), 'Thời gian không hợp lệ')
+  Object.assign(entry, next)
+  return entry
+}
+
+/** Nhập nhiều giao dịch có sẵn ID; ID đã có thì bỏ qua nên nhập lại không bị trùng. */
+export function importEntries(data, { rows }) {
+  const known = new Set(data.entries.map((entry) => entry.id))
+  for (const row of rows) {
+    check(Number.isFinite(row.amount) && accountTypes.includes(row.account_type) && entryTypes.includes(row.entry_type) && !Number.isNaN(Date.parse(row.created_at)) && row.id, 'Dòng nhập không hợp lệ')
+    if (known.has(row.id)) continue
+    known.add(row.id)
+    data.entries.push({ event_id: null, transfer_id: null, note: null, tag: null, counts_toward_daily: true, ...row })
+  }
+}
+
+export const listBudgets = (data) => [...(data.budgets ??= [])].sort((a, b) => a.tag.localeCompare(b.tag, 'vi'))
+
+/** Đặt hạn mức chi hằng tháng cho một thẻ; có rồi thì cập nhật. */
+export function saveBudget(data, { tag, amount, id }, { newId, now } = defaults) {
+  check(String(tag ?? '').trim() && positive(amount), 'Ngân sách không hợp lệ')
+  const budgets = (data.budgets ??= [])
+  const existing = budgets.find((budget) => budget.tag === tag)
+  if (existing) existing.monthly_amount = amount
+  else budgets.push({ id: id || newId(), tag, monthly_amount: amount, created_at: now() })
+}
+
+export function deleteBudget(data, { id }) {
+  data.budgets = (data.budgets ??= []).filter((budget) => budget.id !== id)
 }
 
 export function addEvent(data, { name, startDate, endDate, note }, { newId, now } = defaults) {

@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { calculateBalances } from '../utils/ledger'
-import { addTags, fetchDebtData, fetchEntries, fetchEventEntries, fetchEvents, fetchTags } from './repository'
+import { addTags, fetchBudgets, fetchDebtData, fetchEntries, fetchEventEntries, fetchEvents, fetchTags } from './repository'
 
 const defaultTagNames = ['Ăn uống', 'Di chuyển', 'Mua sắm', 'Hoá đơn', 'Giải trí', 'Sức khoẻ', 'Khác']
 
@@ -12,6 +12,9 @@ export function useLedgerData({ notifications, preferences, loadErrorMessage = '
   const debtEntries = ref([])
   const debtPlans = ref([])
   const events = ref([])
+  const budgets = ref([])
+  // Bảng budgets là migration mới: chưa chạy SQL thì chỉ tắt ngân sách, không chặn cả sổ.
+  const budgetsAvailable = ref(true)
   const loading = ref(true)
   let loadVersion = 0
 
@@ -19,8 +22,10 @@ export function useLedgerData({ notifications, preferences, loadErrorMessage = '
     const version = ++loadVersion
     loading.value = true
     try {
-      const [loadedEntries, loadedTags, loadedDebtData, loadedEvents] = await Promise.all([fetchEntries(), fetchTags(), fetchDebtData(), fetchEvents()])
+      const [loadedEntries, loadedTags, loadedDebtData, loadedEvents, loadedBudgets] = await Promise.all([fetchEntries(), fetchTags(), fetchDebtData(), fetchEvents(), fetchBudgets().catch(() => null)])
       if (version !== loadVersion) return
+      budgetsAvailable.value = loadedBudgets !== null
+      budgets.value = loadedBudgets || []
       entries.value = loadedEntries
       tags.value = loadedTags
       debtAccounts.value = loadedDebtData.accounts
@@ -48,6 +53,7 @@ export function useLedgerData({ notifications, preferences, loadErrorMessage = '
     debtEntries.value = []
     debtPlans.value = []
     events.value = []
+    budgets.value = []
     loading.value = false
     notifications.error.value = ''
   }
@@ -85,8 +91,8 @@ export function useLedgerData({ notifications, preferences, loadErrorMessage = '
     .reduce((total, row) => total + Math.abs(Number(row.amount)), 0))
 
   return {
-    entries, tags, debtAccounts, debtEntries, debtPlans, events, loading, load, clearData,
-    withBalance, currentBalance, balancesByAccount, isCountedTowardDaily,
+    entries, tags, debtAccounts, debtEntries, debtPlans, events, budgets, budgetsAvailable, loading, load, clearData,
+    withBalance, currentBalance, balancesByAccount, isCountedTowardDaily, debtLedgerEntryIds,
     todayRows, dailyBalance, dailyIncome, dailyExpense
   }
 }

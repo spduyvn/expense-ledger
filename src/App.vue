@@ -12,6 +12,8 @@ import DebtSchedule from './components/DebtSchedule.vue'
 import EventsPage from './components/EventsPage.vue'
 import MonthlyReport from './components/MonthlyReport.vue'
 import ToastStack from './components/ToastStack.vue'
+import EntryEditDialog from './components/EntryEditDialog.vue'
+import BudgetPanel from './components/BudgetPanel.vue'
 import DebtSummary from './components/DebtSummary.vue'
 import Icon from './components/Icon.vue'
 import { accountTypes, balanceAccountTypes, accountLabel } from './core/accounts'
@@ -25,6 +27,8 @@ import { useDebts } from './core/useDebts'
 import { useEvents } from './core/useEvents'
 import { useHistory } from './core/useHistory'
 import { useMonthlyReport } from './core/useMonthlyReport'
+import { useBudgets } from './core/useBudgets'
+import { useDataExchange } from './core/useDataExchange'
 
 // App.vue chỉ giữ trạng thái của giao diện web; nghiệp vụ nằm trong src/core để bản Android dùng chung.
 const isLocalEnvironment = import.meta.env.VITE_APP_ENV === 'local'
@@ -74,7 +78,8 @@ const {
 
 const {
   input, note, selectedAccountType, selectedTag, entryDirection, countsTowardDaily, transferMode, transferAccountType,
-  editingBalance, balanceInput, savingBalance, confirmingEntry,
+  editingBalance, balanceInput, savingBalance, confirmingEntry, editingEntry, frequentSuggestions,
+  isEditableEntry, startEdit, closeEdit, saveEdit, applySuggestion,
   submit, startBalanceEdit, cancelBalanceEdit, saveBalance, cancelRemove, confirmRemove
 } = useEntries({
   ledger,
@@ -99,6 +104,10 @@ const {
 } = useEvents({ ledger, notifications, preferences })
 
 const { monthlyReport, reportMonthLabel, reportCanMoveNext, moveReportMonth } = useMonthlyReport({ ledger, preferences })
+
+const { budgetsAvailable, budgetProgress, submitBudget, removeBudget } = useBudgets({ ledger, notifications, monthlyReport })
+
+const { exportCsv, exportBackup, importFile } = useDataExchange({ ledger, notifications, preferences })
 
 onMounted(async () => {
   document.addEventListener('keydown', handleKeydown)
@@ -186,6 +195,14 @@ function closeEntryDetail() {
   selectedEntryDetail.value = null
 }
 
+const selectedEntryEditable = computed(() => isEditableEntry(selectedEntryDetail.value))
+
+function requestEditDetail() {
+  if (!selectedEntryEditable.value) return
+  startEdit(selectedEntryDetail.value)
+  selectedEntryDetail.value = null
+}
+
 function closeDailyInfo() {
   dailyInfoOpen.value = false
   clearTimeout(dailyInfoTimer)
@@ -208,6 +225,7 @@ function handleOutsidePointerDown(event) {
 function handleKeydown(event) {
   if (event.key !== 'Escape') return
   if (dailyInfoOpen.value) closeDailyInfo()
+  else if (editingEntry.value) closeEdit()
   else if (selectedEntryDetail.value) closeEntryDetail()
   else if (detailTitle.value) closeDetails()
 }
@@ -279,6 +297,9 @@ const detailVisibleRange = computed(() => {
           :money-unit="moneyUnit"
           :account-types="accountTypes"
           :tags="tags"
+          :suggestions="frequentSuggestions"
+          :format-amount="fmt"
+          @apply-suggestion="applySuggestion"
           @submit="submit"
         />
       </div>
@@ -349,7 +370,18 @@ const detailVisibleRange = computed(() => {
             :report="monthlyReport"
             :format-amount="fmt"
             @move-month="moveReportMonth"
-          />
+          >
+            <BudgetPanel
+              :available="budgetsAvailable"
+              :progress="budgetProgress"
+              :tags="tags"
+              :money-unit="moneyUnit"
+              :saving="Boolean(actionLoading.budget)"
+              :format-amount="fmt"
+              @save="submitBudget"
+              @delete="removeBudget"
+            />
+          </MonthlyReport>
 
           <EventsPage
             v-else
@@ -404,6 +436,7 @@ const detailVisibleRange = computed(() => {
       :detail-visible-range="detailVisibleRange"
       :page-size="pageSize"
       :selected-entry-detail="selectedEntryDetail"
+      :entry-editable="selectedEntryEditable"
       :balances-hidden="balancesHidden"
       :error="error"
       :format-amount="fmt"
@@ -422,6 +455,19 @@ const detailVisibleRange = computed(() => {
       @open-entry-detail="openEntryDetail"
       @close-entry-detail="closeEntryDetail"
       @request-remove-detail="requestRemoveDetail"
+      @request-edit-detail="requestEditDetail"
+    />
+    <EntryEditDialog
+      v-if="editingEntry"
+      :key="editingEntry.id"
+      :entry="editingEntry"
+      :account-types="accountTypes"
+      :tags="tags"
+      :money-unit="moneyUnit"
+      :time-zone="dayResetTimeZone"
+      :saving="Boolean(actionLoading['edit-entry'])"
+      @close="closeEdit"
+      @save="saveEdit"
     />
     <DebtManager
       :open="debtManagerOpen"
@@ -457,7 +503,11 @@ const detailVisibleRange = computed(() => {
           @update:day-reset-time-zone="setDayResetTimeZone"
           @update:money-unit="setMoneyUnit"
       :text-size="textSize"
+      :busy="Boolean(actionLoading.import)"
       @update:text-size="setTextSize"
+      @export-csv="exportCsv"
+      @export-json="exportBackup"
+      @import-file="importFile"
       @open-tag-manager="settingsOpen = false; openTagModal()"
       @sign-out="handleSignOut"
     />

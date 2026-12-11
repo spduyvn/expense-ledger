@@ -164,3 +164,21 @@ test('mất mạng lúc mở app vẫn vào được sổ đã tải', async () 
   const reopened = createSyncBackend({ storage, remote })
   assert.deepEqual(await reopened.getSession(), { user: { id: 'u1' }, offline: true })
 })
+
+test('sửa giao dịch, nhập file và ngân sách đi qua hàng đợi như thao tác khác', async () => {
+  const { remote, backend } = await setup()
+  remote.online = false
+  const entry = await backend.addEntry(-45000, 'phở', 'cash', null)
+  await backend.updateEntry(entry.id, { amount: -50000, tag: 'Ăn uống' })
+  await backend.importEntries([{ id: 'imp1', amount: 1000, account_type: 'bank', entry_type: 'transaction', created_at: '2026-12-01T00:00:00.000Z' }])
+  await backend.saveBudget('Ăn uống', 2000000)
+  assert.equal((await backend.fetchEntries()).find((item) => item.id === entry.id).amount, -50000)
+  assert.equal((await backend.fetchBudgets()).length, 1)
+
+  remote.online = true
+  await backend.sync()
+  assert.equal(backend.status().pending, 0)
+  assert.deepEqual(remote.data.entries.map((item) => item.id).sort(), [entry.id, 'imp1'].sort())
+  assert.equal(remote.data.entries.find((item) => item.id === entry.id).tag, 'Ăn uống')
+  assert.equal(remote.data.budgets[0].monthly_amount, 2000000)
+})

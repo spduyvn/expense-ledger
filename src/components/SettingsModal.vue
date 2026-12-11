@@ -1,10 +1,12 @@
 <script setup>
+import { ref } from 'vue'
 import { textSizes } from '../core/usePreferences'
 
 const zones = ['Asia/Ho_Chi_Minh', 'Asia/Bangkok', 'Asia/Singapore', 'Asia/Tokyo', 'America/Los_Angeles', 'America/New_York', 'Europe/London']
 const themes = [{ value: 'system', label: 'Tự động' }, { value: 'light', label: 'Sáng' }, { value: 'dark', label: 'Tối' }]
 
 defineProps({
+  busy: { type: Boolean, default: false },
   open: { type: Boolean, required: true },
   isLocalEnvironment: { type: Boolean, required: true },
   theme: { type: String, required: true },
@@ -13,7 +15,15 @@ defineProps({
   textSize: { type: String, required: true }
 })
 
-defineEmits(['close', 'update:theme', 'update:day-reset-time-zone', 'update:money-unit', 'update:text-size', 'open-tag-manager', 'sign-out'])
+const emit = defineEmits(['close', 'update:theme', 'update:day-reset-time-zone', 'update:money-unit', 'update:text-size', 'open-tag-manager', 'sign-out', 'export-csv', 'export-json', 'import-file'])
+
+const fileInput = ref(null)
+
+function pickFile(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (file) emit('import-file', file)
+}
 </script>
 
 <template>
@@ -72,6 +82,17 @@ defineEmits(['close', 'update:theme', 'update:day-reset-time-zone', 'update:mone
         <h3 id="tags-settings-title">Thẻ giao dịch</h3>
         <p>Thêm, sửa hoặc xoá các thẻ dùng khi ghi sổ.</p>
         <button type="button" class="manage-tags-settings-btn" @click="$emit('open-tag-manager')">Quản lý thẻ</button>
+      </section>
+
+      <section class="settings-section" aria-labelledby="data-title">
+        <h3 id="data-title">Dữ liệu</h3>
+        <p>Xuất giao dịch ra CSV, tải bản sao lưu đầy đủ (JSON), hoặc nhập lại từ file đã xuất. Nhập chỉ thêm giao dịch chưa có; giao dịch của sự kiện và khoản nợ không được nhập.</p>
+        <div class="data-actions">
+          <button type="button" class="btn-secondary" :disabled="busy" @click="$emit('export-csv')">Xuất CSV</button>
+          <button type="button" class="btn-secondary" :disabled="busy" @click="$emit('export-json')">Sao lưu JSON</button>
+          <button type="button" class="btn-secondary data-import-btn" :disabled="busy" @click="fileInput.click()">{{ busy ? 'Đang xử lý…' : 'Nhập từ file CSV / JSON' }}</button>
+          <input ref="fileInput" class="data-hidden-input" type="file" accept=".csv,.json,text/csv,application/json" aria-label="Chọn file nhập" @change="pickFile" />
+        </div>
       </section>
 
       <section v-if="!isLocalEnvironment" class="settings-section settings-danger">

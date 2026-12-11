@@ -301,3 +301,26 @@ input:not([type='checkbox']), select { min-width: 0; min-height: 46px; padding: 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Sửa giao dịch, dữ liệu, ngân sách ---------- */
+.entry-edit-dialog { text-align: left; }
+.entry-edit-form { display: grid; gap: var(--space-3); }
+.entry-edit-datetime { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.entry-edit-datetime label { display: grid; gap: var(--space-1); color: var(--muted); font-size: var(--fs-caption); }
+.detail-edit-btn { width: 100%; margin-bottom: var(--space-2); }
+.quick-suggestions { margin: 0; }
+.data-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.data-actions .data-import-btn { grid-column: 1 / -1; }
+.data-hidden-input { display: none; }
+.budget-panel { display: grid; gap: var(--space-3); }
+.budget-list { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.budget-list li { display: grid; gap: var(--space-1); }
+.budget-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-sm); }
+.budget-track { height: 8px; overflow: hidden; border-radius: 999px; background: var(--soft); }
+.budget-track span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+.budget-status { color: var(--muted); font-size: var(--fs-caption); }
+.budget-warn .budget-track span { background: #c58a22; }
+.budget-over .budget-track span { background: var(--red); }
+.budget-over .budget-status { color: var(--red); font-weight: 600; }
+.budget-form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.budget-form .add-btn, .budget-form .debt-modal-error { grid-column: 1 / -1; }

@@ -52,3 +52,27 @@ export function formatDate(value, timeZone, options = {}) {
 export function browserTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh'
 }
+
+function wallClockOffsetMs(timestamp, timeZone) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'
+  }).formatToParts(new Date(timestamp)).filter(({ type }) => type !== 'literal').map(({ type, value }) => [type, Number(value)]))
+  const wall = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second)
+  return wall - Math.floor(timestamp / 1000) * 1000
+}
+
+/** Ngày giờ ghi trên đồng hồ ở múi giờ đã chọn (YYYY-MM-DD, HH:mm) → thời điểm ISO. */
+export function zonedDateTimeToIso(dateText, timeText, timeZone) {
+  const [year, month, day] = dateText.split('-').map(Number)
+  const [hour, minute] = timeText.split(':').map(Number)
+  const wall = Date.UTC(year, month - 1, day, hour, minute)
+  const first = wall - wallClockOffsetMs(wall, timeZone)
+  return new Date(wall - wallClockOffsetMs(first, timeZone)).toISOString()
+}
+
+/** Thời điểm → ngày và giờ:phút theo đồng hồ ở múi giờ đã chọn. */
+export function zonedDateTimeParts(value, timeZone) {
+  const wall = new Date(new Date(value).getTime() + wallClockOffsetMs(new Date(value).getTime(), timeZone))
+  const iso = wall.toISOString()
+  return { date: iso.slice(0, 10), time: iso.slice(11, 16) }
+}

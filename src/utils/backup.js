@@ -40,6 +40,8 @@ export function parseBackup(content) {
     if (!valid) throw new Error('File sao lưu bị hỏng hoặc thiếu dữ liệu.')
     data[name] = rows
   }
+  // Ngân sách là phần mới nên file sao lưu cũ có thể chưa có.
+  data.budgets = Array.isArray(backup.data.budgets) && backup.data.budgets.every((row) => row && isText(row.id) && isText(row.tag) && isMoney(row.monthly_amount)) ? backup.data.budgets : []
   const debtIds = new Set(data.debtAccounts.map((account) => account.id))
   if ([...data.debtEntries, ...data.debtPlans].some((row) => !debtIds.has(row.debt_id))) throw new Error('File sao lưu bị hỏng hoặc thiếu dữ liệu.')
   return { data, exportedAt: backup.exportedAt }

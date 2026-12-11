@@ -14,10 +14,12 @@ defineProps({
   accountTypes: { type: Array, required: true },
   tags: { type: Array, required: true },
   loading: { type: Boolean, default: false },
-  moneyUnit: { type: String, default: 'k' }
+  moneyUnit: { type: String, default: 'k' },
+  suggestions: { type: Array, default: () => [] },
+  formatAmount: { type: Function, default: (value) => String(value) }
 })
 
-defineEmits(['update:input', 'update:note', 'update:selected-account-type', 'update:selected-tag', 'update:entry-direction', 'update:counts-toward-daily', 'update:transfer-mode', 'update:transfer-account-type', 'submit'])
+defineEmits(['update:input', 'update:note', 'update:selected-account-type', 'update:selected-tag', 'update:entry-direction', 'update:counts-toward-daily', 'update:transfer-mode', 'update:transfer-account-type', 'apply-suggestion', 'submit'])
 </script>
 
 <template>
@@ -30,8 +32,11 @@ defineEmits(['update:input', 'update:note', 'update:selected-account-type', 'upd
     <label class="amount-field" :class="transferMode ? '' : entryDirection === -1 ? 'neg' : 'pos'">
       <span class="sr-only">Số tiền giao dịch</span>
       <span aria-hidden="true">{{ transferMode ? '⇄' : entryDirection === -1 ? '−' : '+' }}</span>
-      <input :value="input" type="text" inputmode="decimal" :placeholder="moneyUnit === 'k' ? '50k' : '50.000'" @input="$emit('update:input', $event.target.value)" />
+      <input :value="input" type="text" inputmode="decimal" :placeholder="moneyUnit === 'k' ? '50k hoặc 50k cà phê' : '50.000 hoặc 50.000 cà phê'" @input="$emit('update:input', $event.target.value)" />
     </label>
+    <div v-if="suggestions.length" class="chips quick-suggestions" role="group" aria-label="Giao dịch hay dùng">
+      <button v-for="suggestion in suggestions" :key="suggestion.note" type="button" class="chip" :title="`${suggestion.direction === -1 ? '−' : '+'}${formatAmount(suggestion.amount)}`" @click="$emit('apply-suggestion', suggestion)">{{ suggestion.note }} · {{ formatAmount(suggestion.amount) }}</button>
+    </div>
     <div class="account-pick" role="group" :aria-label="transferMode ? 'Chuyển từ' : 'Nguồn tiền'">
       <span v-if="transferMode" class="field-label">Từ</span>
       <button v-for="account in accountTypes" :key="account.value" type="button" :class="{ active: selectedAccountType === account.value }" :aria-pressed="selectedAccountType === account.value" @click="$emit('update:selected-account-type', account.value)"><Icon :name="accountIcons[account.value]" :size="20" />{{ account.label }}</button>

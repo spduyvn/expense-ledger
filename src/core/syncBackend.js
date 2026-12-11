@@ -5,7 +5,7 @@
 // remote:  getSession, signInAnonymously, signOut, onAuthStateChange, pull() và push(ops).
 //          push ném lỗi có `rejected = true` khi server từ chối hẳn; lỗi khác sẽ thử lại sau.
 import { dataApi, operations } from './dataApi.js'
-import { emptyData, listDebtData, listEntries, listEvents, listTags } from '../utils/localLedger.js'
+import { emptyData, listBudgets, listDebtData, listEntries, listEvents, listTags } from '../utils/localLedger.js'
 
 const defaults = { newId: () => crypto.randomUUID(), now: () => new Date().toISOString() }
 const initialState = (userId = null) => ({ userId, snapshot: emptyData(), outbox: [], syncedAt: null })
@@ -22,7 +22,7 @@ function replay(data, op) {
   })
 }
 
-const fingerprint = (data) => JSON.stringify([listEntries(data), listEvents(data), listTags(data), listDebtData(data)])
+const fingerprint = (data) => JSON.stringify([listEntries(data), listEvents(data), listTags(data), listDebtData(data), listBudgets(data)])
 
 export function createSyncBackend({ storage, remote, deps = defaults }) {
   let state = null
