@@ -67,7 +67,7 @@ alter table entries alter column entry_type set not null;
 
 App Android dùng Capacitor (mã ứng dụng `com.spduyvn.dmoney`), kế hoạch ở [docs/android-plan.md](docs/android-plan.md).
 
-Cần Node 24 trở lên, Android Studio 2026.1.4 trở lên và Android SDK. Chạy trong PowerShell (`nvm use` đổi bản Node mặc định; đổi lại bằng `nvm use 22`):
+Cần Node 24 trở lên, JDK 21 (Temurin 21: `winget install EclipseAdoptium.Temurin.21.JDK`), Android Studio 2026.1.4 trở lên và Android SDK. Chạy trong PowerShell (`nvm use` đổi bản Node mặc định; đổi lại bằng `nvm use 22`):
 
 ```powershell
 nvm use 24
